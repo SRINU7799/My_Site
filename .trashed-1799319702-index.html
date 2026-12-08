@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Together Always — Private Family Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #080a0f;
+      --bg-surface: #111520;
+      --bg-card: #161b29;
+      --bg-glass: rgba(17, 21, 32, 0.82);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(226, 184, 102, 0.38);
+      --gold: #e2b866;
+      --gold-light: #f5d896;
+      --gold-dim: rgba(226, 184, 102, 0.14);
+      --text-main: #f4f5f8;
+      --text-muted: #9aa3b8;
+      --danger: #ff6b7a;
+      --success: #4cd494;
+      --shadow-glow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(226, 184, 102, 0.09), transparent 38%),
+        radial-gradient(circle at 85% 85%, rgba(88, 124, 214, 0.08), transparent 42%);
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= FRONT DOOR LOCK SCREEN ================= */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+    }
+
+    .login-ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .orb-1 { width: 360px; height: 360px; background: rgba(226, 184, 102, 0.22); top: -80px; left: -60px; }
+    .orb-2 { width: 420px; height: 420px; background: rgba(74, 108, 189, 0.18); bottom: -100px; right: -80px; animation-delay: -5s; }
+
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(35px, 25px) scale(1.08); }
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-gold);
+      border-radius: 26px;
+      padding: 40px 34px;
+      box-shadow: var(--shadow-glow), 0 0 40px rgba(226, 184, 102, 0.08);
+    }
+
+    .login-card.shake {
+      animation: shake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translateX(-3px); }
+      20%, 80% { transform: translateX(5px); }
+      30%, 50%, 70% { transform: translateX(-7px); }
+      40%, 60% { transform: translateX(7px); }
+    }
+
+    .brand-crest {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(226, 184, 102, 0.22), rgba(226, 184, 102, 0.05));
+      border: 1px solid var(--border-gold);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+    }
+
+    .login-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.25rem;
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(135deg, #fff 20%, var(--gold-light) 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .login-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+      margin-bottom: 28px;
+    }
+
+    .field-group { margin-bottom: 18px; }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(8, 10, 15, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 13px 16px;
+      color: var(--text-main);
+      font-size: 0.96rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(226, 184, 102, 0.16);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 8px;
+    }
+
+    .toggle-pass:hover { color: var(--gold); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold) 0%, #c8973e 100%);
+      color: #111318;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(226, 184, 102, 0.32);
+    }
+
+    .login-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 14px;
+      min-height: 20px;
+    }
+
+    /* ================= TOP NAVBAR ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 10, 15, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border-gold);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .brand-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .brand-domain {
+      font-size: 0.75rem;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+
+    .btn-chip:hover {
+      border-color: var(--border-gold);
+      color: var(--gold-light);
+    }
+
+    .btn-chip.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .btn-admin {
+      background: linear-gradient(135deg, rgba(226, 184, 102, 0.22), rgba(226, 184, 102, 0.08));
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+    }
+
+    /* ================= HERO COVER BANNER ================= */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+    }
+
+    .hero-banner {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      min-height: 300px;
+      display: flex;
+      align-items: flex-end;
+      padding: 36px;
+      margin-bottom: 28px;
+      border: 1px solid var(--border-gold);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 30%;
+      filter: brightness(0.52) saturate(1.1);
+      transition: transform 0.8s ease;
+    }
+
+    .hero-banner:hover .hero-bg { transform: scale(1.03); }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(8, 10, 15, 0.95) 8%,
+        rgba(8, 10, 15, 0.45) 55%,
+        rgba(8, 10, 15, 0.2) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(226, 184, 102, 0.2);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.08;
+      color: #fff;
+    }
+
+    .hero-desc {
+      color: #d2d8e6;
+      font-size: 0.95rem;
+      margin-top: 8px;
+      max-width: 620px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+    }
+
+    .stat-pill {
+      background: rgba(17, 21, 32, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      padding: 12px 18px;
+      border-radius: 14px;
+      text-align: center;
+      min-width: 96px;
+    }
+
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .stat-lbl {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ================= FILTER & VIEW TOOLBAR ================= */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .album-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .album-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .album-pill:hover { color: #fff; border-color: var(--border-gold); }
+    .album-pill.active {
+      background: var(--gold);
+      color: #111318;
+      border-color: var(--gold);
+    }
+
+    .search-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 14px;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      width: 210px;
+    }
+
+    .search-input:focus { outline: none; border-color: var(--gold); }
+
+    /* ================= GALLERY GRIDS ================= */
+    .gallery-masonry {
+      columns: 4 270px;
+      column-gap: 18px;
+    }
+
+    .gallery-uniform {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .photo-card {
+      break-inside: avoid;
+      margin-bottom: 18px;
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .gallery-uniform .photo-card {
+      margin-bottom: 0;
+      aspect-ratio: 4 / 3;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-gold);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.45s ease;
+      background: #141926;
+    }
+
+    .gallery-uniform .photo-card img {
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-card:hover img { transform: scale(1.04); }
+
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8, 10, 15, 0.85) 0%, transparent 48%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 14px;
+    }
+
+    .photo-card:hover .photo-overlay { opacity: 1; }
+
+    .photo-meta {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .photo-album-tag {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--gold-light);
+    }
+
+    .cover-btn {
+      background: rgba(8, 10, 15, 0.85);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* ================= SLIDESHOW MODE ================= */
+    .slideshow-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .slideshow-stage {
+      position: relative;
+      height: 68vh;
+      max-height: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #05070b;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .slideshow-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .slideshow-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    /* ================= MODALS (ADMIN GATE & ADMIN STUDIO) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 6, 10, 0.86);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .admin-gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: #10141f;
+      border: 1px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .admin-panel {
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #10141f;
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+
+    .admin-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.75rem;
+      color: var(--gold-light);
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+
+    .admin-textarea {
+      width: 100%;
+      min-height: 130px;
+      background: #080a0f;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      resize: vertical;
+    }
+
+    .admin-textarea:focus { outline: none; border-color: var(--gold); }
+
+    .admin-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-gold-sm {
+      background: linear-gradient(135deg, var(--gold), #c8973e);
+      color: #111318;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-outline-sm {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-danger-sm {
+      background: rgba(255, 107, 122, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(255, 107, 122, 0.35);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .admin-box {
+      background: rgba(8, 10, 15, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      margin-top: 10px;
+      color: var(--success);
+    }
+
+    /* ================= LIGHTBOX ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 5, 8, 0.96);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 24px;
+    }
+
+    .lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-main);
+    }
+
+    .lb-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .lb-stage img {
+      max-width: 94vw;
+      max-height: 76vh;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    }
+
+    .lb-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(20, 25, 38, 0.8);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .lb-prev { left: 12px; }
+    .lb-next { right: 12px; }
+
+    .lb-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 0;
+      justify-content: center;
+    }
+
+    .lb-thumb {
+      width: 54px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 6px;
+      opacity: 0.45;
+      cursor: pointer;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .lb-thumb.active {
+      opacity: 1;
+      border-color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= STEP 1: GALLERY PASSWORD GATE ================= -->
+  <section id="login-screen" class="">
+    <div class="login-ambient">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+    <div class="login-card" id="login-card">
+      <div class="brand-crest">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+        </svg>
+      </div>
+      <h1 class="login-title">Together Always</h1>
+      <p class="login-subtitle">Private Family Gallery · Togetheralways.in</p>
+
+      <form id="login-form" autocomplete="off">
+        <div class="field-group">
+          <label class="field-label" for="password-input">Gallery Password</label>
+          <div class="input-wrap">
+            <input id="password-input" class="input-field" type="text" placeholder="Enter family password" required="">
+            <button type="button" class="toggle-pass" id="toggle-pass-btn">Hide</button>
+          </div>
+        </div>
+
+        <button type="submit" id="unlock-btn" class="btn-primary">Enter Gallery</button>
+        <p class="login-error" id="login-error"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= STEP 2: MAIN IMAGES GALLERY ================= -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-row">
+          <div class="brand-dot">TA</div>
+          <div>
+            <div class="brand-name">Together Always</div>
+            <div class="brand-domain">TOGETHERALWAYS.IN · FAMILY ARCHIVE</div>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn-chip active" id="view-masonry-btn">Masonry</button>
+          <button type="button" class="btn-chip" id="view-grid-btn">Editorial Grid</button>
+          <button type="button" class="btn-chip" id="view-slide-btn">Slideshow</button>
+          <button type="button" class="btn-chip btn-admin" id="open-admin-btn">Admin Login</button>
+          <button type="button" class="btn-chip" id="lock-btn">Lock</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero-banner">
+        <img id="hero-cover-img" class="hero-bg" src="" alt="Featured Family Memory">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div>
+            <span class="hero-badge" id="hero-album-badge">Album Collection</span>
+            <h2 class="hero-title" id="hero-album-title">Lal_Bagh</h2>
+            <p class="hero-desc" id="hero-album-desc">Added via Admin Studio</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-pill">
+              <div class="stat-num" id="stat-photos">239</div>
+              <div class="stat-lbl">Photos</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-num" id="stat-albums">3</div>
+              <div class="stat-lbl">Albums</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <div class="album-pills" id="album-pills"></div>
+        <div>
+          <input type="text" id="photo-search" class="search-input" placeholder="Search photo # or album...">
+        </div>
+      </div>
+
+      <section id="gallery-grid" class="gallery-masonry"></section>
+
+      <section id="slideshow-view" class="slideshow-box hidden">
+        <div class="slideshow-stage">
+          <img id="slide-img" src="" alt="Slideshow Photo">
+        </div>
+        <div class="slideshow-controls">
+          <button type="button" class="btn-chip" id="slide-prev">← Previous</button>
+          <span id="slide-counter" style="color: var(--gold-light); font-weight: 700;">1 / 1</span>
+          <button type="button" class="btn-chip" id="slide-play">Auto Play</button>
+          <button type="button" class="btn-chip" id="slide-next">Next →</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= STEP 3A: ADMIN LOGIN MODAL ================= -->
+  <div id="admin-gate-modal" class="modal-backdrop hidden">
+    <div class="admin-gate-card">
+      <div class="admin-header">
+        <h3 class="admin-title">Admin Login</h3>
+        <button type="button" class="btn-chip" id="close-admin-gate-btn">✕</button>
+      </div>
+      <form id="admin-login-form" autocomplete="off">
+        <div class="field-group">
+          <label class="field-label" for="admin-user-input">Admin Username</label>
+          <input id="admin-user-input" class="input-field" type="text" placeholder="Enter admin username" required="">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="admin-pass-input">Admin Password</label>
+          <input id="admin-pass-input" class="input-field" type="password" placeholder="Enter admin password" required="">
+        </div>
+        <button type="submit" class="btn-primary">Open Admin Studio</button>
+        <p class="login-error" id="admin-gate-error"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= STEP 3B: ADMIN STUDIO MODAL ================= -->
+  <div id="admin-modal" class="modal-backdrop hidden">
+    <div class="admin-panel">
+      <div class="admin-header">
+        <div>
+          <h3 class="admin-title">Admin Studio · Link Extractor &amp; GitHub Updater</h3>
+          <p style="color: var(--text-muted); font-size: 0.84rem;">Paste Google Photos embed snippet to auto-extract links and generate your updated <code>index.html</code>.</p>
+        </div>
+        <button type="button" class="btn-chip" id="close-admin-btn">✕ Close</button>
+      </div>
+
+      <div class="admin-grid">
+        <div>
+          <label class="field-label" for="admin-album-select">Target Album</label>
+          <select id="admin-album-select" class="input-field"><option value="__new__">+ Create New Album</option><option value="album-1796717542849">Append to: Lal_Bagh (6 photos)</option><option value="album-1796220019294">Append to: Srinivas (20 photos)</option><option value="tirupati-2022">Append to: Tirupati Trip · Dec 3 – 4, 2022 (213 photos)</option></select>
+        </div>
+        <div id="new-album-fields" style="display: block;">
+          <label class="field-label" for="admin-new-title">New Album Title</label>
+          <input id="admin-new-title" class="input-field" type="text" placeholder="e.g., Family Celebration · Dec 2026">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="admin-embed-input">Paste Google Photos Embed HTML (from PublicAlbum.org) or Image URLs</label>
+        <textarea id="admin-embed-input" class="admin-textarea" placeholder="Paste the &lt;div class=&quot;pa-gallery-player-widget&quot;...&gt;...&lt;/div&gt; snippet or https://lh3.googleusercontent.com/... links here"></textarea>
+      </div>
+
+      <div class="admin-actions-row">
+        <button type="button" class="btn-gold-sm" id="admin-extract-btn">1. Extract &amp; Add Photos</button>
+        <button type="button" class="btn-outline-sm" id="admin-download-btn">2. Download Updated index.html</button>
+        <button type="button" class="btn-outline-sm" id="admin-copy-btn">Copy Full HTML for GitHub</button>
+      </div>
+      <p class="status-msg" id="admin-status" style="color: var(--success);"></p>
+
+      <details class="admin-box" open="">
+        <summary style="cursor: pointer; font-weight: 700; color: var(--gold-light); font-size: 0.9rem;">
+          Optional: 1-Click Direct Push to GitHub Repository
+        </summary>
+        <p style="color: var(--text-muted); font-size: 0.8rem; margin: 8px 0 12px;">
+          Your GitHub token stays in your browser's localStorage and is never included in the exported <code>index.html</code>.
+        </p>
+        <div class="admin-grid">
+          <div>
+            <label class="field-label">GitHub Repo (owner/repo)</label>
+            <input id="gh-repo" class="input-field" type="text" placeholder="srinivas/togetheralways">
+          </div>
+          <div>
+            <label class="field-label">Branch</label>
+            <input id="gh-branch" class="input-field" type="text" value="main" placeholder="main">
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">GitHub Personal Access Token</label>
+          <input id="gh-token" class="input-field" type="password" placeholder="ghp_...">
+        </div>
+        <button type="button" class="btn-gold-sm" id="gh-push-btn">Push Updated index.html Directly to GitHub</button>
+        <p class="status-msg" id="gh-status" style="color: var(--gold-light);"></p>
+      </details>
+
+      <div class="admin-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span style="font-size:0.84rem; color:var(--text-muted);">Reset browser draft cache and reload from file:</span>
+          <button type="button" class="btn-danger-sm" id="admin-reset-cache-btn">Reset Browser Cache</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FULL-HD LIGHTBOX ================= -->
+  <div id="lightbox" class="lightbox hidden">
+    <div class="lb-top">
+      <div id="lb-caption" style="font-weight: 600;">Photo 1</div>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn-chip" id="lb-autoplay-btn">▶ Auto Play</button>
+        <button type="button" class="btn-chip" id="lb-close-btn">✕ Close</button>
+      </div>
+    </div>
+    <div class="lb-stage">
+      <button type="button" class="lb-arrow lb-prev" id="lb-prev-btn">‹</button>
+      <img id="lb-img" src="" alt="Full HD Memory">
+      <button type="button" class="lb-arrow lb-next" id="lb-next-btn">›</button>
+    </div>
+    <div class="lb-strip" id="lb-strip"></div>
+  </div>
+
+  <!-- ================= EMBEDDED ALBUM DATABASE ================= -->
+  <script id="gallery-data" type="application/json">
+{
+  "heroKey": "AP1GczNp7ORbOorVRPy4Bxg6C4Nu6olGsEdZG_BJEp-nbXbI2JQW7LsIT450YojuhLHS1bBj0Za_jPS4ocJddLX0LUjj3Ljgbp8JQYHCDG8pF-cySoAkH4h1",
+  "albums": [
+    {
+      "id": "album-1796717542849",
+      "title": "Lal_Bagh",
+      "subtitle": "Added via Admin Studio",
+      "keys": [
+        "AP1GczP0A5F-taz6485PWs78vKulHF6WE3qUmXQdz8M0TtXvsjXuALVMiloJQKtce4RaxqPxhUbLjhGffI9UjfG2RZaAuzkeipbKVovAG96weD8vJUbNqNnS",
+        "AP1GczM8FXG0nniqtcqyzBTtkDoi9WLQom_Kyts1eOJUAA0xtEMKxHAqZmgocN3Fh6yi9gI8lXyUdXM0MVNERgtEeHtWcDq-srDu0ODgLPrEzOCFiVtVxanu",
+        "AP1GczOHtW5v1dE_Pl-p7cpxHvu4Wf4VYXae7BOUwrtASSWP1KKJxRfyD8FL_gjR3wC0ARJ_PdmgDTMh3vmbFrz9zd0dCcBCaSqawMygBS5VjK_NYrMeWeJN",
+        "AP1GczMAjkgR4s0BvSbtyCOX3yAKpb_5Sf0LnVCEmpEGa6j5bSdSdZg5hEoCS6Sqh5zGRGGoo4VCMygS8DXe0-WNbYjKg0OmcWuvjm-Oo_sfp9cMMIvH3cyz",
+        "AP1GczNOgoYztvGdfLq09OO5huIYl6WHpKNzPvKXB-LK4sWNJlndFIfd0deK7mw9IC8XPkNsfzMNf8JemYhwf9u9rw0sYwTUjFOzR47AC1s5fhtWH95BsS1c",
+        "AP1GczMMP3wixJwKAPbZvk-R-XjjX8JjmYFncfjjeVt7Dr83LLO0Pm36qeX4IZu_NuT2SRatLTLx4DfwIlE6kFMIqqCW5tDu91Sj1V5fHL6JKNS5UC8uvav9"
+      ]
+    },
+    {
+      "id": "album-1796220019294",
+      "title": "Srinivas",
+      "subtitle": "Added via Admin Studio",
+      "keys": [
+        "AP1GczPSh0QXqdDiEn5yVhpw0U34a6gWDZekAphljIZ2KdzCv9v8_6nVfZOefzIEdNz-SM0037t6wUUayJjbRhx_8WFCxPw-CLAu76qkJTPRTECrPXrOcxcd",
+        "AP1GczMlt46sbeu0c4f5PDTAIx1nlP9yNVFGjLQjTElL3gjYygdXXGN_ng1wBfk5JoGI2yIVVKxDK_HB_b1jGB0C9ao4omOtg52ul5iApOADjaRrmo7i3X69",
+        "AP1GczPviZ3dXQy5Nwai-UhXVrY7cBuorkrKOK7VtGwld8dD4ms7-vilipXCBl__zP5RAmdNsqmC3s-aUK4P6KdzB3NOHFdPYqsouYVBiikuzg7Hzn6PYEPs",
+        "AP1GczOmf_43QtdYWpKCqnYl9OOkwDjVOVjSFaES-bHcQvjblyE8088KOs2Jw1vTbLTTGMyHwnSz92qmKUlCwDycsVDF2uF1hrtSZzERIhGt8JG87YAoeG0a",
+        "AP1GczMkeINmng1lMQP5HEYYJ9a_3kG7r2WSLgZ71edff_4Dw_0iFfUE9p5p1O3Y19S82S-9VReFUCMUt8qWQHmV-aSMtgUpP0WINyUx4Z2ufa-u4Ou3M8KS",
+        "AP1GczOJw9mqMm-IldTQjD3O2dYxhA_eTgfeHeIA_1RUj3E-yDRYkRdt1bMOFj1Zs0YM2fGJ5Mxuhb6uocBoIM3AbS8XK9vC1NkpFzov9T64jRv8UdBf8AOc",
+        "AP1GczPhlyQVpg1cO6Iyh1vUiYzmUmfc-i2y7kStdbX6ugBN_16GKBxWbblbbw8g7273QteyGYNrd9b5iphu4yOw9qo8VgvL2Ve_ERfBw4u5am03QuHWvOA7",
+        "AP1GczN42AzPQefXhu7qIl_r1OyevZwp7NjArdgRLeYS9q4V5gTLxHl7wTr8HmeSjUN0F7XYPcXsIA0G3OXVYmNGt0tMTHvQcE15BiuhWThjlCt7iKrsCzeW",
+        "AP1GczMwKgo96nmCuOVJGb5qEcAEib0ymijLQER5VB6R2YnHA8KM_pfdbzhkxO6d4UnqbxhShLp1tp-1t_OsK5RxU_jPUC0pKMw5JBkX3274XKnRnFElMlgu",
+        "AP1GczNbBQt8S_Rzu3mVervG2hi0TG9h_FP5HHWv_XXNyG9QcdCKmc5tfSps0eIX--Q3G8WKZLt6w2ad4nNLIQ8S5Yb6j5ZEl0X6Q6gl1mH_TNuoJVbe7K2-",
+        "AP1GczMwdHP4wPVsQoMGMq3N59pavsNoEYGfyCr_5S3qQ42pUNI208U1V3QsRaDnPKFQlIgMhnOtgnxPRTBtJrHp22hvhkGMDzMPrT-x4bPryfm6qyywYR5k",
+        "AP1GczMlgtvaBf8_vvcF-r3fGB-oEADMGRjkYiUoAXO-ZXw4phDHyZfOXljOMI9L6YdPskAg6D8RecVcnqKrKIa84f1-mU-h3OqdIdooTQV_0Az9AqGUTvGW",
+        "AP1GczPKO5SNef8SzpuL9CsfJ4A9CsVyEyJ0sgX7FyndB74Ri4oZUdr550LmsqAu0PXRyyElfHLXlLZpz_GwPi-851FlCCa9yPXhvqXHyinjwkdx7D8nxdJ5",
+        "AP1GczO5Y8I_a5QCiwmtYIZLgCPyagLIlR-JdIU6J5VgvMedK_WXRK78btj_7OlonHINZQlN-EpbLYoJ4BR6glWvaVFMEi-d3602XS6zoN62_k38BHU0pOzT",
+        "AP1GczMJDHXm4XNMWz6z9fdBRohzFeW_b3mlu_45wWD0NEPkkb_IgW10gbDJSDZgS5vT-OHtKfNMVY1jGv5P2ixC1fnn_HA3ty1q9SS_G8w9qG3hfmAsO-Rx",
+        "AP1GczO4lSaBzS77pyGWTTapn65JMy_KVw74CNW4EYCWDdOs5OpqMxDB99x5ZVDMUxOPmBmKmYb6U_0-3BjIbFrWqMLI53V4aEF8Uk0cbmUvQZYjW2fq4_ye",
+        "AP1GczNrLo-qmkVM1kEI176dUrU4o9raqr45sqHTpd8cUu-8mCqTBjmzuit10I7e-fbhPwNXSlUl-BwEk-LwqpvRrrt9NXhA9UvC0NPtUIXnTrbzZ4GnOa89",
+        "AP1GczO-eUTYQcxLm33_fZAD98x_8guhRkkz-k0qzJtvYZMqdvLto30Dq0UseW2F_adxPAEfDnvr7uiLjZSYzGLqYvKrDgHHqPk4CvLM380Nrig8cL3pzkQa",
+        "AP1GczNRznACPe0MnKLih3dd0MrUbj_8xOTCNwAUZdWIWGzdpFp-QSOcnGI_gD9P4WzeX36aDsI2v94C11j6l_LX3UpzDBzpyfDkV5E7FhPCXn9CZP_xc7Wp",
+        "AP1GczPCn4HtsL5z0J5yeE9HqMjfZhzwzdWAykw8DG2me_sC64cH1B16FJuyJBHpJ2USf-t6ojE7Ck1rWOvDr07sCh6wHyusoy5TzyebL_rYzozymTx9AcZ1"
+      ]
+    },
+    {
+      "id": "tirupati-2022",
+      "title": "Tirupati Trip · Dec 3 – 4, 2022",
+      "subtitle": "Sacred pilgrimage & family moments captured together",
+      "keys": [
+        "AP1GczNp7ORbOorVRPy4Bxg6C4Nu6olGsEdZG_BJEp-nbXbI2JQW7LsIT450YojuhLHS1bBj0Za_jPS4ocJddLX0LUjj3Ljgbp8JQYHCDG8pF-cySoAkH4h1",
+        "AP1GczM-plXjLNaSWN2OJT4Ij8vj3LWfu6hp1myTEaSGGT-Yw6BR9PUsn8fbxLOgyIn-p4y1O88aGydjoXPrM8hGZOTmOs-asc4fuEMJuP5CW19_5C18fbYl",
+        "AP1GczPZYVoV-jGkWfORoxPzJKe0yfkncNqiwmoRlFuUt_ngS2D46aIQuhRNSxRs4MmEa-2dlMtME55QtIHnA32esRvOJtpxdoNAo1RKJNR_i0KXuxLaFT__",
+        "AP1GczPaBd3aOXThUEHSjcmqZngnZXRcoBT2hfcnwgtvE52f-m3C-MRdpDdTFnRAlLJWSCn7fPhPsOG0MmKDrDuqm50z463IGtDb8_Zj8-uIg3Hz224E5IXL",
+        "AP1GczPxJr4HtdWB6C4Yot2UNfLrqnILVsZnRbVvjIWl83RPlv9d4ThtBe5zuLPsFusVmW6APuwG0yoSXV74oDr130BpJvaCdfEzfdWyisANrIGdR8fygmm8",
+        "AP1GczMm8V2MnIwwizQlHAr_HlKrartjbDEeC9SwHPNhb9WYcInnHVjudm9jnBOmbkyiYd0Ra8Vkdudi23dYTFwD91FdR35OFPlB1rNdN_HczQJDVQEqYNAP",
+        "AP1GczPhfgbf0XQ1E5PIwm7KFMPrbBXoMyCq6HzQDS_rDYmrkoelUZhllQCvgHu_a9kqQd6RvJ_Oq37LDTq98BOnEuiZylr_2yuACoRu3U06ZvWdlQ2132QJ",
+        "AP1GczNwHdtlzreF2LN0Xjol7wQcIMvrdoERGMl81KG3AFY6ShjINNTeltllEWDC5klYdu-Kawz1AQQbsNLzHJ9nKWemrS3tnrPXz3IJfKZ_ToDUROffmSw9",
+        "AP1GczNeGtzefcqF_g5AhY2x4zTEga5lLzCtpjcvOWg2n2mYHhC5yZTf0p8Eq85bF3qnZU8aGTm1RC-FpWSmkgmVAYZx3QyDXV5858sP8FKtJgCludDUlcUl",
+        "AP1GczMGTRvpvbRMIEunYNN1Cb_A5xBDzBdnPVNqXdGYanCkNYIBXhAYFjkfDq2rjW0MVQ9aDv48WRl_Ep2velKCSPHNw_QyBA6YLPuds_9Zm8Qex-nzVBn4",
+        "AP1GczPig6MTWyIEYTQGx-5jKd2p8rMLlbBHiBQaLHliZeNGd1zQxhfgmqh8xoJORXb-9JWsF19iC2aBj5Dc_Lvcd3ExxWKDhX6M6B1ZaC2c59mqIOInvDpA",
+        "AP1GczP3p0BbdPpuGdT1iY5kP30r7ZMUqTNAFRAw0_5WRqnS6vrcFPIjczrth56FQvnkydFre0MsffeHY8FFkkv0fZNWYtTWCp0SwVJWCSe5-buGCDTaeK5c",
+        "AP1GczNIuMruNayD_S9tTDZYvfOwzfUsvIXUcbc6d00Q61OFiw7DxdZTFQISo4gei6VmpPIKKgE47CYKsbReAuPR2BJij2FkyI_M3UugIo58s9SHAFmJXDch",
+        "AP1GczMNFiNCLEFD0ONNkSDmg9um0VggMO_zuOhciqECdw1rrqlTp_cBvtHn8raa05zNoSrZ7daYBf92YRecAQ-kN7DSEf3r5hOErnRTvXE-E2zzqfkcBFxp",
+        "AP1GczNcpfQWbvimKqTucto2GL0lnPSilKqD8upbcPRkHoXk-fnbvKaG-lTIzXp27EbulwkhsSKGxldkQEJCEItZmFBq1XtH2QizKRZFmfasq1vEZMb77cKd",
+        "AP1GczMTebzwDPMt7eFxXlYDDDkTmEjWKvyra1A95BzYQDKrh0eYo23x2R3Q9SOmZau1HniFYx-K3vX6jtPz9xWXZN0udQoCbnGWqwvPSNCqH16DStG8QkIm",
+        "AP1GczNQ0yDQ8mdwJRIiD2rGOKWeNtq9UBKphU-HBgD_HQJC2k-OaRQqwQoMxHMulSpykLePXUbjIo7qEcHkhlUE7db26r52atcVKq-kMkYEpJ-KGSxJ0qRm",
+        "AP1GczO95sPZU9tFfN3U_LWsVZrdQ7kx6qf1DQOT6zJz-NcFlqLlRXaDXAMore6oLwz7PNM7FKHQ3IJbAe_vVxKz7cIC4FvM9VEaD7Bt81a7eNNQ5ChCMdwd",
+        "AP1GczMdy1rF1f2Jo6LFVTR8vDMHoWWxOPRJQII6Jk4UrlbkWqnFcZzx5OkPO3S2MWLgXHepKCYbFRmtM_p9vy_W3afOjVs6Foh3P_y_sTWWgvOTONdbuwhF",
+        "AP1GczNsXWuyU4YU2mvWQxrFjweG9-KNNjt86Ln6C7VTQ_Ig-k5KSk-zB20SBdCqX3szO-keIys3UHcWlJ_Y0KJBBdq_IBCfqqOZ924hDyIEP01viMmYekE0",
+        "AP1GczMGpEH6Q9uGTDbhPnwKSGXA4iFHMONAU7KOVKLoFlGq1_NXPxHHDh7eyFVuHfLFrE5799BJUN5DWcswmmFY1dAon4uBCXdl3IhEeZTpksv8zgQuGX05",
+        "AP1GczNgDMRR4oHJqGcXcJ0SpLWU9g2GCdjdIHh3E-zouGl47BgoHE6TLz4QJchBfp2kHCyfYvI1X3ztq2x-ij1jX7-ZzKbocb4w9YkaPZlo37YOUd54yPF7",
+        "AP1GczNvRkmn9jCCzcDiiTbQ_7oHjo_npaEk12Quw2PbRLrn20Pm8Hs6uXf7HIaHlYUgcFSB6QSwRgVQ94d2dmTC9JdZ32dOuCgrUys1o_X-LJoiiNqxGwHT",
+        "AP1GczMDV1Ez5m124sa2TQJe8DDqAwe7lFdTw_34pE_h30IyInlzuT0plqxQ6Pdrd-Su5-dl-LOVFHw-Bg8JUvNSEg7RklXutwiQ9bau_Pct9yoHrwoPr6lQ",
+        "AP1GczN4gPzT4Lb33hU0Y8K7KUKFUW0mf4J0tCUfyUY4ctWWHmE5JJs50CT9hHzrK_F8deUg22TPAqCVsEapPqZS1WyPFqWFcXk4JyoP6wsF39WXu2NxlEwO",
+        "AP1GczO4xwPUQTXqdFJiCmS6mn9pn8EMDgC6uZ62wMqvBGl0x32ajd4Xpl6S9-DFwZR4YO-Kfy45osJWBMRsFIq74o_s0nqqnFDaBltt6LpEEUD4o8xF0mT5",
+        "AP1GczOTsKzFyJhJLHg9ZybPuaMozO4BtB4D_YwVijL2jZvQrGvGe0Kxi2UBw5jIwC2jLa6IHtJgd73pIiE17US6jf-kaQyqQx5EoAHAmneVH5OlrnrLmpcp",
+        "AP1GczOZEiYhw1FcZW6QxlPZRV0sHDzJnca6WcrWR7gYKYjwe4FVlA5ZkmrSJXzIr6amw7G_bMeG-G2lT6C8IIxbdQne7SeRfrABipcQMwgZnRcGGnGgBjCS",
+        "AP1GczNB_jk7c-eZlfgdNLWwo6E-RxOabIHYL8gK745MJ8hjwrHyDINjNF7KcZ3aFP2arrn4M2oFyXmrTqoSNY5SLCBM6F_kheDrIiWMakmolwxZ0V_H8Dwy",
+        "AP1GczOLP-o4vmlWS-PPL2L7x6EqJeK5VLbKBzpt7DF5JoTqILQiPfuWMh8XNAWlBqsxH20ufR7vWRP0TSDEwHAsZLca6qn_gSoFvJLRmpgTU1OLMr3k0n4u",
+        "AP1GczMCWlWg_SGLoVpm6xj9_cs4QYqsYEsgWKQPp7PyYqwZ9VdijzLOYeKwwICLVHn9V8suk2cbp9ZCJ06Jw-w07eNyp8WY6BSK7dx3SlTMdhGPW95wVWU9",
+        "AP1GczO12ZLbo2tHCzjR5WlcA34EjNrdEXCrBgY3dOz25YVXO2xHhNoKWHpB_b06BP7vAbu8ADqi03DEAJEsBDzzvCiO81Uwc1wHl9hzgeq2D6TbeTD6jYtR",
+        "AP1GczNorUonJ_JAniDinp6Z1N9byWrIrArNF3HiAlXnJTHZdQqT1oDRY4IJ8A48gpAPb01_pwq534vgkdp-j9ExsbQyyuKttjZVQ9LZrDp3cuakbQ9qY9dO",
+        "AP1GczNoFwBEqFAkrwiegv3LLIyLO67QNKhjrpAi5TdYgnVjIMrOBJY6qJHtqTDDCxfU6LZcpmOAzBvgUOimpNtkoTP5Yc899LieIiMZHRo-NziFQJCf76oB",
+        "AP1GczP4QOdATbPrJmuXWz0_3hIRM5_n8ch-hIuZz7COF0fg6GdID6X7i5JRpFtqh4uxZ8ykHZNxT7Wgvao-7FtDeoEjbyPyjXAMy3qaW7N7mDd0c3zhByrX",
+        "AP1GczOYpoEBxyu9pksjaDJQiWlSSEt4HQrWJY0Ks5KHe-Lnv3GHIIKOmJxqmS_QJuxflpGSD4d2a4KUtixbmlojLN2xEdKUF80BJG_NuiT2LwkgEDyanwhx",
+        "AP1GczOFh_xlJgZ62PkDyjEtipxnyZhY6jJUAHV2f9MwChaYi-DcrXgpwvwazJ-aJPywmw-SqZjLXIx9OTCr7_SwyGu_DKsLkrzzUzI6gJabrZMUgNdrtox2",
+        "AP1GczNOP2H9338m7C4dSf6WCu_BPTw2lEp3Ov6q9t70vqL3DuCs6-xqM_bXY8zF_98B774offMkHDZ3DXus1KXghoPwLsrrlTz1o4LkeIYIGaWYVKyhvch1",
+        "AP1GczOPj_mxBUzS2YQpNZL2XU-0PZjbJrYeG5u6snSqgj83-8Fn9TvaLgNo08FL2TgbDfB0v8SlRIeP6h7icoS8i4cd-LxbzqWb-Aa0V7XECTnuIoqvl6Oi",
+        "AP1GczM09HgnqRISBatP8ec3oNsqB5FrCb0q-0A7oJT7GV7kR3WxU5Gcuakleq0dBomyDpKgNj5SHpNdZe2G2PtuHwFdSb_qCyHEBwUw_JVrnSu9w21Q71wq",
+        "AP1GczNR3G3LgoARBlBZqZ6ncCQplsLfMoW_4s-5Lugl_R4wVToYx0mUxMJ0JV19B8Cv4dP5Rlxa-pboPuf9gOGHVHI0LoVo2Y4AFbCGhPtEw_AljkG9hsro",
+        "AP1GczOJwKMv3p4qLsoKP3Mgkn_Bx3vJO3V_S7USIiI7zwdV3yQxoWTF5Oa8JikiBT728nq9pNG3yFgaZeQab79LD1E3nTrQaqaPisG8PxZ8cgUl2MTAuMEU",
+        "AP1GczPKeSECwbXIA6y1VFIq2LrQtQhUFywli1k1Z_YjGUYT2Mfl8PxhAqExV6H97MsysOgQXpBvS9tLg_0an4BfLyfwVtIAHVNvOtOjbfOwRrXOxXBRa3ww",
+        "AP1GczN9OaVRXkHAenigl7ZWHqhUMpOeI_x4Wr-Slx8EXV1BLuuodLtMFSI4IzHwoKJ83vY4jTsE1txEuXXQbaznqMdL7z_8dMcyXnuoGNr4VFnsA0chzQ2b",
+        "AP1GczNb02Rqq_OADJ0NSmEfwMS2bwcs4cMNavCLSzMlCTwYZk1RgkQgbjr1wtLP9S0fbRRuMHR3-exJZFf7Hn3agG8Ra_sJcQjPVHrNzL-o9Y5BIitpkOHX",
+        "AP1GczP547ABeQt_QsKxi3kfSlnsLWUqJumQa7glODAm7dRZhZi9Qw2RqVH6lZGdHpkB29dMB8qLe2JWfmpGJSHnB7c4ShFhyfS8_SeIvH6Rtrs2oM-cOzNe",
+        "AP1GczOHY6iXAWFvC8kDMp0r2Y_1L25ePVHJAXvfK30m2okv4_8XzKbMlTKN9wzspi1gM01KyiIkvTSx5GCZZMQWcCIPsydQFPOjxsoSz674XUj921df2ws9",
+        "AP1GczOdpW86b704WuBT3oLZAHVeOG1p9LyLg6cF5z5hEFLGx6CNZe5nlko8Cq6JQjSmzXleQ2ZqA6wctu461k6OQLZar2DgX6656yE1-nggCtFtfSDFEav7",
+        "AP1GczOzXnBeSO1Sn1lgvZw0tEAGhO1ufrI3dintOi6t24AdNi6js0rUNKHxgJjYvfH37yHnb0Amiff2tK87_V2MNiwgWWWPQ8eUpCoe8Bc36YUpQh9eKOmj",
+        "AP1GczPkPU-NMX0sMYF2XpS1Ixd-YCXQzEc3mXd2DE9CWUvqaMWDlrgk_w9KMG4KwoWku-8S9PuaZVXoqIlRPVD2zKDQ4KXI1UXGBDQiBPCB0CUd2PpBblKt",
+        "AP1GczMYAnTlucvivr6t_FQ7_9VqD5Dz3iK1KntuaUn1YvBpRjB5iH5pDr7m07H5Jh_K4amfAg3ecY6GnEO7bIrEcCYQsJwwjA7-8HnndCKsll6_H2tfLUG_",
+        "AP1GczMiVONUbN10Le-fZf76auTl8Yf9opuixkiG2YXvjyGkPNq7X7X6zAiKQyKRc4qaydHgFeNgFpcFoIVgD8d0p0knLqdYIRu6Q1BoqEtvZWVq9F9ss7zF",
+        "AP1GczNf9lrv-xho4rF-WMT-W8g_bHQ4Qns23IvwQQU_EfJD-aeisCpXDtWA61W8kSOIu_Nj0OjdvDzx435BhWe92IpDGfjfGA0UfIWm7U_3SBIweWFSsgrc",
+        "AP1GczPyQ08WQiBhgnXDmorWUEoM68LkZtwaA6lFYgc0WQZdzR9BAYzQDpML9KLTRGXJJN-6WErw5WwHa7NhzHoRCsG44sQOaVDg9AT41ZEKSBA5tMZtcqgG",
+        "AP1GczPbXRDYrxrqAuaOcplicfoYfL0pnb1E0aKcAapg8I_nhpdeA-kBs4YqCEVgHIluRk9m3f174ByT83dJkbcC5hb-xBKJBTk-3ELJ-DaaVA2brfuWLk8J",
+        "AP1GczNP7QsQbeMvol64n62RN-Jjz78Pnb2tlHwrfAZgNTDvTE9RtM6D6LVLWpdrH38UHEkUi0twCw-V9fY7AIB3uGmfJ5DyIgBg9YE6S3gf-sJY5c2S1tXQ",
+        "AP1GczN8fn7e6484LeRFd6i2WFoqj8ZCYsynDQ-qrzEsmTeORECPMqcYuI-I1DbS0M0k3cal4M_8WoGMtXBmO11x-yiV46Fk7vaEr5K-T2cxlbX3gwHAfD5V",
+        "AP1GczOOa4lgTCTsfzhuhKEWVQzLVy-jZKcWVSmJgTb55sATWMo-DkrfWKyNpq6_hL81CCkgpkO6-e0_NQrDEVbLYVo8K61pmi9hgQy6uUBRSQfavjqz0BJA",
+        "AP1GczOwtFSs7sJAGd0PaIuWipxnlSUe0jZeARNfEp_F6vaOblSIBNkmYHCWMSWxdEBgm6soUHHDOSLPkI7cEscPIk6Itl3yzeqRX7BbMyy5doRH18unHqFI",
+        "AP1GczN5jC2wPjeGeQhpspjN0YjBMaT-7O-jGtxVGlfk409t9ypzP5ylOmDSSdBerkT4uETrJ3SKH_C2lv9dCYKqXFjTN7yLzQcTYh49JpgeoOz2tX3WUpAs",
+        "AP1GczNNBMARSyIe3uhE3gz9Zm7DS3Jx-jm9Zymr_MvEpH-uwd24oPWqtBjdJeXdZzMglQQCyB38YYVEtizWVkjYRaLeibpitPunWF458nT-kgnZf65Z2RLL",
+        "AP1GczPA4SANzVPGFfKFzXCyONYBmufh83srTDkuABzrz9RtwyysETTZGtCFrqHTlGRn_H7L1X7ARlNerMXzYlr0Rn4LDXxu912dd44NyJJNGmS5LtHeBIWS",
+        "AP1GczP4BfGYqv33WMAx8CL8bwr1IJubkUkhiDUZxD-IAAGECHHzUhN0mkmLjFoJ6dlnMNLM5v_ELk6TQB7CDG1AG0BS6pcENP8IK3v93CGUCUaHYXPQhAJp",
+        "AP1GczNh0CF3KV89VzYRgRIBLc_PwT5VaQ8KITvz-4Uyzp2-8kqtFpveqaAdVV5fHOGOmjThJ78wDdSEKK9VtvY-wjuxAyRw-SPr3uJ-unzUF6qBBgZL99XL",
+        "AP1GczNnyoxa9q62gk-VA67slueuFekdh7UN7uJJkoJU0EBkWW0TNX9nnDADxIIHo_JOwslafBYvI1DObqGa95begGlPuSyXk9HDE2jJphNnSAXYVg2PRcxJ",
+        "AP1GczORCAqS79SRf53FkUuqZYZLZZ-1Xq7-6Z3DhLLTGinQxLbghrIoi_aNlOSlcpHvzJze0xuYFHMAWTNT-0sOZ7UI6bnJuCY3f2PO-a7f0jK6U_QRRXV-",
+        "AP1GczOd9Bax0Bfg1_UIEQ_J3DqZYTJ6mN6lsR8FW2fq1zaz5vkzAlTd-OIme4vtAsCc7NtCiXspswV3gXBscq1sAduzSXm4Iwv1XL-S9-ATpAOak3ZyeRQU",
+        "AP1GczP_TgWgfytm8UbB2tA9gULBe65eQiOrgTZRuVm1M5-c4-0pXmyDuyCxC31PIt9kT05UgupxuwmElYbQo2xp5_JiGfTsKJAL5Yf7qrmniD7S0PojH2dl",
+        "AP1GczPRdiUGoD9zCeIjHa2zIELDJFoTO8BefJ9_RNW_60AQ891bdCO68LFXZnO6t_27iPRR7B1fcv4524dmflQ4zo5Qz62NQcFCBALGcOfaJlHeXXJmkZYa",
+        "AP1GczN7W2NcFbZH5Nbe7uK2ecp8fdgd8EVlARnMx9x67vXu_j8e0gjjBsrldgfn3mh-WVbe12uNXKJ6Ck9sM9giECjRbrJ6fPIV_dCi7YXS09F7SKIqzfs_",
+        "AP1GczPXAnGcmPcuJQept4hUANEOWYurnKB5vMgsgIL8rMPvQFArIg1g3gShv0fNIKnH0j1fGgSGah78AbcKG20oBdYgNkEDgygYWq0WGQP5Q6p-MTEDERKJ",
+        "AP1GczPHIgOWy9XVV4KCrCihSlP1MycPohoxPRVJ1uPX6q99NKLIkRj3D2dwj4Y4FOqUp-aIo2AY7kiPkCTFvpdyW89P5MS0vd9d011jVHZH-zDpKSxy3o9U",
+        "AP1GczMG1GYw1N39ztWkiDa1l3zT-hTRpU0OUtB5TX8--R2SBrhWh9mI5osVUruCqGwg9xKhm4hYU__JcCNL-0YmE5iI3naKJSEDe47YeVnCGugjVzVsijaQ",
+        "AP1GczObpp8ofGkzW9r0ROXivBX6RscOKt197Czqa-yL-AG4UZQgnM2YpoWWKDMJdJEJdfe4LZzkOdq12lODTa-JdCkKz6kYY_-RFGhl9wwcsbWdsSnC2qnp",
+        "AP1GczPw5c9n7pPLzH1bUcHkjHpI4JJaMI5LTCkrhlPM8yZgpAMszRpjZ0TEJtbrHIYljEnJd0pbKb7Y73w6xF8gm1xozbWn4JutDdbSfWv_lkp0wsSa8mSF",
+        "AP1GczNNMVinjKY-UYPZD8huEXh5SppXGcwxL_BxsDw9P7UGyMLgRpxmWtdk7G6qkBmLBwik7wpl7TdlDtNjTZcECniW9azqMg2I1Wq1aThtrbQE6yWbsHIi",
+        "AP1GczOErZt95c9_tH8Zo3uaQ0qEwrUJp6LLulIeZPZZOeYzChYf9px2YHimT4r27W1Te48-t7VDtyMySewP6fqeOlRtRXtlRP8qThPtkxqyAvPLEVtiB_FU",
+        "AP1GczOiFbyaaMmRuAyp0G0EuJMT4P9u8e5U-TPLryWnWs5kO7AC1arMDd6Z6033GEiiNj8mw1D-_AsHsj1fdwa8KWJySUGHF_u--ipK8-fuPfgmCbm-4O7R",
+        "AP1GczOqMyxWP-L2LZYjb_sFfk8cFtJ9hT83_K-JpRWCzaskzLdgFndt_dMLliGjGOSM5CulUzvZ8p6qn8oT_zHJgolZqHOLNFp8vwuDNAeOjolonz75vjgJ",
+        "AP1GczOV53j8UN1-0GKUvLbHJRy-G1o4EpaU5NdsUm-XyplRDwCNm2RQJFrN1OQtlAh9CvrIQGIATfD84AU106bPta3wi3lF9J2SEBfaNcpvyBnsNKKR6j2R",
+        "AP1GczNKLU3PXQqsXJzotNUzrE_NvwocJNfXv_zvHdxFfAw8kkKM9cG6oUN-iq9nxTnltAZBKd-mIV9wlzC-bwdiyNGoBGq_b2S14cI5Au6PQx0e_HQugNSe",
+        "AP1GczPqs6xRBzMk91F6z5uod9WOxcvW5Rwnyfb9XAL9JjRWVDR3V6aUhfC6QJTXoZq4pzEfKQ0zeszjF8HvA2sFOgIrGSo0xXnYkbwvMCDKXM_mC1-Kelbp",
+        "AP1GczODAxdL2N4tIWNIAnLtSWaoIchSnel0Q42d5_1LTlMYALpl0rIfclqdGVlrbRiFL4NaDb7YYYKEXkLKt8m4amOUuewvhx0Hj1u9DFsTn3qyiRblEtPb",
+        "AP1GczO9Zn8xyg7r5fNhru-6ixI1AfVna_fHNRdo2UOckgCEG7kg7Lv6jPrn7u8s0HIpKMU_SClR9IHuXYQ-XhD7R71e6XBZdqKScJEBAHxN1UZ1Xjp4BdyK",
+        "AP1GczP67beOyip-f1ixQa-Jqm-NNTQNIWGeWiIbel-Ca8TLJDf0F3HtHrKGQr7IWiNgjriTdexDL8mJUEciTXU8OJ1bc99ekAiznYPEQDcoJvZGjsgH_xIY",
+        "AP1GczMDSFXWueMXQi8clhvAdfZ9AHMkm3YMo-022wEkozJXLIOCuVzJNNxR7zfGvr05TDO8IrvTV2t41RN5vAT37bSOguv4WjTqgWDzN0B5EXZSdXPOd4qW",
+        "AP1GczPX84bI2N22h-H74o-9zBYJr6_xJecL1oB3WK1ibToCUSDLM6_eoizdAGCGjm2gLDov5IUacZ3uI6q_VBCg6NF16kVKwF9Xo1f3j8cdjMMjXfOccrX6",
+        "AP1GczOfqJcbN0vr0ys8HmEFxUbEDgeo6Y_CJeCyucdnL7QdA7l24EgvSO1tdTiRVC6bUjZ2UB3eoSER2sKS5b6P0WWzM-x6eKV36ZifeMiZzbDDFkq6ImsW",
+        "AP1GczPdaYpZ2TltwalJw8NQmV1SavlM1o5nEj8XPDhqTsTaCui4FljkTMmTaD_12RodO7Ve8USugY2EzwmydsB3DEYFvFEzBCKQ9OSRQ6PtBgINwVfQf4NO",
+        "AP1GczMobZ6xeIhPX45HR1jty7lNLk3J6mFU4pYn-gX-EZ85CjP1vRcmmuJlPsD9QtQtOd3j-1ajhB7LmJ-8bMi0guXZBY09PIHf7yWsA9H8AxC9-OpcJZE8",
+        "AP1GczMNEPbaKNNjltpDlKgiPbgIZhqfuxhEYm4DLWQHhiqlWp0ZuycD43kvLx_mZkGL2hKmka9hDK-rScMJPyh9Z8A90T-7peeaO4zDuGf9Arwe_dJhm1V9",
+        "AP1GczOePw2d-S8_QGYm2FOas6tYnqs6JzN5Bi0oiIc3foQ9oGRRhMbdZISfzQ33Pn0rW7L9xV31UrEBUCAxa5xtcEpdBXt98F4ekHxICDDwKKu5rKuCslzz",
+        "AP1GczOXHyp-zHnNg0EaqAGRoF2Ec9VpHgTuLJmsx-AlwTwxpDLp6b9M_bTBJ3zIVuHNVmfwWSat18QDpJSPD8j8gK4E8MCBnRs5BvZtE9iQGlXlZyJalFfc",
+        "AP1GczNI9tE6yCpIZH92oj84rnx0m6ONnulNjgd3vrcb1usrwwYHx-5OTZSjVBfqxmBQLYZ1TbTCRE_k6TQmRkKX2_VkKASe0dvh3laVP5H7mis99BLYCUbw",
+        "AP1GczPH1NcoZB76psCPDn_3NS9ZwhQNtTL7dFyT2HdKnYMaKvxNwf-TVxt4c4O8FT86KhA83V7VNMvEvbvTAzFPFviMgrNCQnjUC7Kypn2KC1JvUJWJqjXM",
+        "AP1GczPTM3eR7m0PViuviGx9vA4Iz9RVFePjGmy1QGBEVE37Aik0uC59kjpUnjSWh6oJL4Cquti5CG96VZadD2U3VAB8QoCFXlZCbSwx6PK13totSfKe9Q6o",
+        "AP1GczMZ69S7JPSpenWwfnI6p5adFTwgIDJGMX8xj08XdxsCmLax-bG9pviD1tuv7qVx5AIHixdmp5F_cKibdra-AeJw0Fs0NHuIJnMl-xbRmPiIsKfSIViN",
+        "AP1GczP6t6CUAoWdeiyMABNOQ2BRVqV-Wm0gkBcXQJzhHGckWtgQ4CEQuZQWxaNOXBRG4xnnZyqjjZRH7SqYRHtiS2lxtCKqDCPzygvoCwtjlpBRArdXP7JF",
+        "AP1GczM_FUg6us0muU_EkN-S1UcnBqXdO5zmNSMEe_hOcMwalLlNeytjYuqaoH2bQ8ya12Kc6-uZrr1__K2nv93fG8ZE-QcCydmjqCUkZA0c342yBuYJQCY6",
+        "AP1GczMFqa2wdIyVG1zUmSiTB7Cy8W1y-6vYFLqE6MY7iuIx8cT0XqeBuurBFEty5yvDmnqo_uK2ikXSbJnUGtAUELaJ9a7hix9iHrbVf2CBq95XI8QRladC",
+        "AP1GczMykxF5h-MSYEbV_NCa6FUjEXYya4mceJI7XWiI00cezevSOYSMJrypbm_Id2ICT3hy4lJxm72MlMHaDbIDvPY09_MM1C5I10yh3mYf-Lc9DI2KEVzA",
+        "AP1GczPCqzhw3NUUIChZ580IU3dtn_GmZxW6vR3ajfrvb08Nh6d2BxDSC_Wp91jHo__1Cqbkb3R_vMfuLM0ehNq1JlDVq2ta7AT58JaGBwiLLzMEy4Wtuacn",
+        "AP1GczOBNC6g4zGQtoHmeaLEi-v6_lGRIEPP8PCB1C3EWq3y1hWhEaNIpLqVGB-b7jCQFi1nOQC5a_mx8MyItQL8rGoSHdXiB3vUdjBdrdDtyltzC_DtS9ks",
+        "AP1GczPwPZoxuYVuUO_7yEX-qseDCov7sHcJUubf-lG7Iu7XfZbvi8fHmK4UpjwWr5rqk-vawl7O8eUSqjJhXCHT4VvWhqCHwXG-T6AMj7YyuOR0y04B-Z1Q",
+        "AP1GczNhcAsBPvjJpHyk-zP4Nf_bx_ZIYiZE4Te18reI3Q79VnKxB3i_3qhulyJEVEDenvBgLK_Ac5L_rnJGvZf6jZZB-MZ_Dd7z05GlyeyHi67U22qQiVeI",
+        "AP1GczNn014BZCJ12SbspB9YIAsj2l2rOplLz--OhzPdmJxiS1_2Dl59MfDVMH4tzDzzouFg5jmDCHJo4eMkasFjzX4U-3kCOyIzqOv78u5G06v6-t-aGoRG",
+        "AP1GczOR5VBMb1a1N3NQ316DiUaCyc3hqNh36vffPlKH5CePWbMxQJuetA51S7LgF1Uzw9YsXsuZJSKxa84kIrZmDGp6BwGsypgGiLo841h7r8JaO7bh3fLa",
+        "AP1GczOlKwYYsjCtaHawPoeJ1VtZ2eCSsPfcpdbAcy0haZVYV0SNwu7dBvg44DVf39hjLpFuaeoPY2YSMhQmgr20cNnl9WnDvwmAla0U4uwRaJylWdlyC2Pd",
+        "AP1GczMujuwd5WnEQF2Bu46S9rDbz_P_c4Jg1OJoJ8Z4DBhshRpwnKVgBBuao5MEwdp-yX07m1ByxvVibpX4ekzvVBQvQO9oEL3Wrae7CT3j8S-lnyKYbGNM",
+        "AP1GczMuEjGUgpLGWX_f-akjzs5kjyE6qewPB_5f7Wwv0MWZQY4ZZCgiHSaex5-ePmweitBddYtqzKdSiGEB22SM6w306ZRK0vhWlbeGKq4ZesjUPtBOGqYs",
+        "AP1GczPBrZkZKmq3H2n66fCveepNBMLb8lEMaYIXddjDO6n-OL_maGeaVyO4oZlv5XpONDlNW8dVxVF2qfY3BA7sH_pHAS4xgkcZzHXYzJzJyFVIwxnibstk",
+        "AP1GczPxNAc78qg60dVO2jw70fpuBQmetCP1Jkfe4vB6V46aUpBlsG2Zm7R4eDx-9Ta-ekupyeBdmW52kB09nvOL8CfkCFxo7m_MH9GVJyAoKeLEEk-QF5k7",
+        "AP1GczMMN1NPkOOczft1iy1LdBpzSLl2ehEmOwxLXjQc_v14jmTUw8Lpfwd2pE2T06ETj9A7ln1O4qFNoVP63dmPn-ZTtqndumJPVP87ovFAYpWr8jjP7XJd",
+        "AP1GczPgBBZotqpJwtX6yHK98rmQ1EsektVJDrWFIQsHk3lVVEt6N5Lko3Ko8rSYNfjbJxrUcyESDRVvdbwjq8-_ECZkxwFp3dUegL9negzAaeLCEikxsCaN",
+        "AP1GczP-Ic2yE-K07XaWyvyr5Nv7oVrQcaIVECVvGCKvELVPesqdhreM9JHa-5HphO8yNZYxRl38Q4OjBn-g7mBNJhhs4z1IkRCh0q7uD0VJihBGLhuCD8-S",
+        "AP1GczOCE8kqvilE5QU75_g15sPCypFianK3ZIEsIJMngIAFaoltnATHbqaUkXaIgENV88tbCgdQFxWzPQXmzyHE1H7Ot5heVBcUWUUI7O-cX6-tZxWAtL5S",
+        "AP1GczPZazV4Qzth2DHopdwtx95GYkQ6pfiUYVRr8iY5E8KK6AKRi00OOWlxb4QCRb_gfYoGrEGh1YSx0fij1qEmqkGPieXsz-mivAX4Rk0o0Y5jIcGS-9LU",
+        "AP1GczNGtgtTVwDAgEsEJuA4urBjJdlrIjO8EgWqQm2Qu5RpI3C4KVQUZzIhQGqTUXf5QHJDDOKaqnuKPMUXREWRNPVmRVbU9NcwoxjpD55GCzd_upfZH9B8",
+        "AP1GczMETcVZulpQDTA_OVcN2vLQbBbStADRSomm5PsYYXDbMhwoOrfMYfJDEmkWFWV996onhxaVmL1LqgvpGonu23ywC76HKQO8R4oXheVZBgJNTJC70lPN",
+        "AP1GczON-DeTSpyyUFpfQSB88vdXXeQ3OoVRiVMr4svzqsj_7YxXhBAwY7adSrdZ4QSoD7WKLZ4P6zyB2hAKao-xliDCsSiFfEyKr7mP98pNe8qMJWXtUmt6",
+        "AP1GczOer-gwmqaGFnfR8tCCide_a97DUPiFoQl2bo60tq58XTDcb5y6iUg7fMqXLcDFoxClmt2BgioW_Tit-_1CD9X6sLVwGYc4J80gg-ZT777zg7yCDOiA",
+        "AP1GczPk_W3WhyWFIC7o5SZmsgVXuH4yjCctm9DEDnBZty3rUW4Xx8m3UVDeBzWms98dYdJn6f4dQNwKXWwOFZfmT7BxW1apu550HHZom9B4J27qD6Ou0flB",
+        "AP1GczPxF2N2QVzAUSVYgFdNStF1U8VnYH0OCybS9sqruPbeWBpjnhnMw_fU_xo9cOWBUib864kxNF4-KgFIOqzVBQt-OXMMK7G0mXyx3YxmC0kIG9JP2vxn",
+        "AP1GczOFlLfPgWZva1Nnp0UEB6h4GhusNbJ9q_J3MXLMdQTNwPUmyKjieSFL7pTamEUc-SUxbLrxjgas2xBlZLyjU_0PKCbguR-mVEhfAaNfP6vQzFF5YwjS",
+        "AP1GczNjvXcYmnmXwbGX6P6eehnTHF6YumEF_g4pXO7EGnzYrPaW3VE4aNcs3kFsYDmEEtkvukMR7L4t0RE1ggJjLmApewkTihl1qJh8-mzm817UhVrhcZYm",
+        "AP1GczNJSCaRp0K9VGunYZyuULQ0hgJWTzRrWyfrWGkQnTDV1XuU5mcaYgQ4GtZueSpXHyotVm0xRxfz1lNdoqXGgHACatqXbV3eqpaD20roOKSqGu-gnUI4",
+        "AP1GczPY-5F76B8W_zdsKPQSrIBpwb91so_mfL4HvdZKdR0Nu9asHBqE_89tHxb0cyW_P7fgNIDdQYNLPc_34SgDP6LT53HvKcMLQ1xqFZ4_3fnxkV_3nXz3",
+        "AP1GczMy0Uw82mFNLdW0wHN0bjy7IGOk0LcwDSnV1QEtE9zuXPHsJbCldunT9HJMauu9Y6ltXD_DZkwS4NMgRKgiw82Ffy3glSIc72aHuCdhIPJVsP8qQPUf",
+        "AP1GczPBn6znrL4izH7yhaeS9vaV8DfHDqHrX9cH-4PmFaQW4lcsKPmaba-z1oUDEfxolmdKDobIkLKI1GUr_RU94L72nKwDsFGZyRGx6nzQcgSlJIblvDkC",
+        "AP1GczOtVrrrjLcimJHDK0v4-t_ZxvFJIc41FjBmyQSWSUVY5jsT5wl8Qc0uEbkuCgrRbxaOP6D5Q_PLzufHdeUoMpm_Gwp9eOzv78jJOjcABRrZH1UdPToG",
+        "AP1GczOTsdsNBbBpXWQWJisAPoS0l6CQtZTgjyi74OMB4xf44oi1mlnRm01K9E7VzPCSHpiN_X6kCjM0KKuyuks6qH1QgEeQUjvXSshBrw-Rt417jZgpXdhC",
+        "AP1GczPEhxh4-CLESyavLQJY6S1ks3HX7wpY1IdpGAD-K02T-95vORns4DHeE0S6jgmKgf58wPNAqWBCzgaNdHQ9mV1r8z2fOe2RbpNbroV7qt8XM2dy13dV",
+        "AP1GczOOEwrWwNQf5QzlDnVLigikWYutgoYF7nnT6J3M9CAxnWQ7NXfpBne_caQ4ksQgjBVo5Lqwd97bXiZx7jinXYoPCqGqm45bZL_jRWeHOdowvANu_dWH",
+        "AP1GczNeBvBQHrxSDCQew_k1P3O8LnSF-QVy01iDVFOBP8T0CRIymtdsSl4fUIDfgTWGaF1laEJ0n6vZY0AyjC_TwbGKVpcqDpaQWEnWPw8_gX8MdXbeJwAD",
+        "AP1GczMVWwBCAmwbkJG-SYzHg3ygS4z5xRI8LgvMPS_m2Cxfs-STG3XXIyuVNT4sMGvniZujJzkrF53pPbrJRap6MIbd6TjxDOkG6zHJ2zjmS3mQpybPW_-z",
+        "AP1GczP2rr97Wpt-_ooZBalgCRJzq1HoNfWwXcfnxESia-Wrjq65o730uaKNu7P6CqCOGXp9hMyrAJIIg7nRFDENlO3f0ak0Uf9uUg1CbfejOT24heascTHq",
+        "AP1GczPh1BZTSAXDnOSh0MGvfj6pj897k6OXscK1B58-DQT2NC82oIZDznBS7fc2rZbr3hQp6LXI0t4w9GwxjvNNH0ptwsv62R8o1QOUO2Hq1PsjkxAd3YtW",
+        "AP1GczPiQmW9s1kxlHlTRZESernCpvZIiz_TP0YHDU7uOtNixMI3qL0n8H8zsx_238c09HveYQCQ_a8_ZYmMnAnmByotxXbYrZzHGGqfaMLUBkrmokCEM7NE",
+        "AP1GczOKxDQ29CPSGSSUHCzU-8BfARQiFuoMt_yJbR9cik8trVsViZcbdEbuR7Uwc6VALmH2q8iNd9vruRqwuycQsXit0P_Mu1bc0gbO0EjcoqoFYft8NsVi",
+        "AP1GczMPixz8E4EQmG2XVyDG14VFS7n7cJ2AuEjF7zXuSz9YfPncqlVCWhEqq5vrGONABDwWWt1uZqNJ0JeUfh8mi0n-aY1vKzVHKtEW6qtxfdC_MM0j1cWY",
+        "AP1GczObdcCs93J-4QPX5SWE247JDqiO4O18LKTZMtgL_1C54zojLE_6ZI2qAZ1Wh-IJrdmdu_9FZLDpllRd6-5EJnZ9YI9Cc-UsQpvDJt9LBWSgFkiiI3ye",
+        "AP1GczOUr71_S4P_6gR2fbYVMdYVWEn69LpGlxv5bv_Zq_H6SLRx-9FNhUpK7iH3hvWtZeA3wBI1_PKDSIG6HkgI0UeOysd5QT6tUDo67MXBk0qt1KRxt-TM",
+        "AP1GczPlDi_dz1O5yjM9obbYTbQuVNRJG25Zslgf4UE0fGBTpP5zm2XZHqJt--RrCL9AUKcJ9isKi-1zA9_RsjOENshzMp4-CBt9HFKZyg_2qziXrLRK0Blx",
+        "AP1GczNCcKJC07cTYQgsAqlIu0P_Ev6w7wj3sxAUkXcg_Ih1nt3kV3Kd-GJFp3Sjtm3W6CH0jXqLrD6vCPTzds5yviBRx8fQy40nTZb7Jx8esa6OR9s46aXx",
+        "AP1GczPmVrakZ1qrHA97MwDYIZnWIgFGY8SHrjoq_b3GBK4bUsrf_Q_V5r6XVoBi5h1njJa46II1XsgXnIFo3syEhp-Mua_czmovgdtMeiiaLMo5fvQAGUmR",
+        "AP1GczMYia8vCRMVz6NPAbc1o2exaZsuVpL-G6U5XfC0iX5CJ7T8YrjU8yGCkY9Vy7MeFABr3P6E8tR4jiWYDlW2YVcsEOs4_Sm8tLkLLRA0WYFoGCsva7G4",
+        "AP1GczPULzWPlDbYXR-R-B6LXCbjI1n2AgCMc10IBjZE6fosx_qjv-N7ScUSc0O9RCdRv3NFvRB3_mAzXbfx0PgTSI1RUMwvFCTlq-xrYJfsnhcUDB0M11nL",
+        "AP1GczO7BkapG39iQEixk7IRc5_jVrT6lh4HsG8X5heTVU-wMiRWHbRMJl3Pzd5lgIPFQQykBwp92vWSnH7YaCA8JdoLGhcP3p9ueYC4g-z3H1kj-wAO2gKw",
+        "AP1GczMCx2OGFD1UlAb60mRIzAwrH63RxfO5d47Mo-JxIinIkSP78Pd2mQmkC_xOCXElisLWtCL0vsLKWzHsT_MNQiEYTmS2mRCTF2peM4M54RFrE9wf5zB6",
+        "AP1GczMqcXH8JCTndhHHXlgBjDvPun_sNv0VvTV1XHbGbYgyMvMtaeLBS2I5EDG7I1VEB46NLlKZPDjixnBS_ny8A8fa4nicDmtGWLA75Oa5znwc6SlRKpqj",
+        "AP1GczMhC5KI-T4qbSYsl0AmzB958zANyfxfds39lRMdk2KJrVXkJHgnhRRdUOAYFrfWFaY9vjjYeKVnbj48NFmbvIKnUUJVZ8qqCC5sgq_QztS-fWrHohll",
+        "AP1GczOhCZR9XVxiizLFZ-YH1ZR5XPu0cMfWdHDnZxH4gj20H9UpUDDcZ7HZLI1LKZI65DGrscxfzeu25XWy7-JG3mWndDWaVA_87vlqzsfNxKLxJepJHr_m",
+        "AP1GczN9UxUVJr1I8BSvALgUrswlLWCdWwQAFcACfAvc0m-YhqBuBptsTj5F3yWwfG5ukRCbSFaK2VfsLvyfM9PJCr74F1LbRlbPG5-qnajBp9BZjW-2N20F",
+        "AP1GczPLQ8d8lHhu2h8w2NhwFzlydSkfvu1lVDb13AQ4WNiiwUfCgxyaGDK3pibUqqnY8prPgcnz7ILXSwPNeL_Rj21vZlMSuc1AQUriCLPikXW6WBh4Jqhz",
+        "AP1GczOek1ANG4DZa0nkR9ZmLT8lt9Rtga51xZXqfyo5X7K0JKqKO0poNvDfl_AKVHZXd1pTEZU162p1A49d_eSNK6pbJhSldwcRvDSp9sgBatrIwwp2CSbj",
+        "AP1GczN_Y-LmOAfpCJdpv8nS0s3QsI1ty3jx0npbFADGYIRRTxeKbrPxupxI8Ox_9IB_D85NmJN0z85PvsrBkg999q-Q-EAQhoq0t1mdFuULuzE-KvSYd2vy",
+        "AP1GczM8yPCxoV4Zw67vc2XwxL1f_kSN-3LlpMypd9w6uzwkK8T59IZ-os0RAvXVYKKY7u5umH22tpt0qqvOK8-09X8VpOuz2cBbnDXKoxeOJUaO10eVbbis",
+        "AP1GczOv3jjmg-hzwILfIktw9FKBGL8KMF4_tp_ACMAol42kPr2kuzLW8NoASJDtQ6AR-25cD8D9TRHI_CxI2nhMbTk_AxGzglv4X4_iqnYvZ7NpQIq7YeYT",
+        "AP1GczM-n7Yr23h1DaZViGFo6Wdn7miOf9FUTz6OsBftLkONwkdCj_AzBaOBqQNkJuwiCmdOI0Yh8UqJSFjb6C3vL05SRWHcDXz3fxwh4TLKRfj_7b9TD6cW",
+        "AP1GczMBGmjAJSj3X7siYVUBr84M7JU8zz3WD1PYy7S8z9G1RKJG5GiPk7ITJ60wdNUUcQf3tndqxjcJXbD-PGaNvU48Ou64pH4CK6D2YaPjhZ1uMqvXTGUb",
+        "AP1GczMzjPHPkQbaYGTiI69TVCsdcB3PujvlTbvznG1OYZCbdAUPYOhyTW79Ou_33GDhhwiafU0bw62w7faJT0RD6QKRBD1dFuu8QuztoaMR5HjpQWIxox_h",
+        "AP1GczMHZlrcO5mpUPdWMQ9qcx9d3P-hUQgOxKMtgm2GWK2BCPVV7x7fulFHncp21QZPK7iGyyO9KBWJzwCO3YzwjG42vFBBk05npmGm5n0evgrGmIUqadg4",
+        "AP1GczM52kchNNzajwOkSVcJ-RbkQw8mnl9pwIU-YagLJaiHvojlu7Xp3s20tyCjux2hdT46-yRluLTvpdaWtMUUS5EeATuh6Cd0jkQ9Qu3aYR6ORmCCImQm",
+        "AP1GczNTLTbjPW6QENIYOAcvg8GLj6D4J4sPCVQAUuaePVE5Uc23TKcTFbPwpkCZNhRTy2bzz-qRoxr03LxeoiLnswNxb5DVkol21v_87-OC_ii9kW-G0Ci5",
+        "AP1GczNOkKC2hRwFodOt4WvAi7XxbmY7rULqLPHN-UvrIXJOwRLxGTld4cwwudzQdp2CQnR0FrJ0j_f4DOHqBolNEULDT-zaHp2JePfIC5R_AZd-1O38zO3x",
+        "AP1GczOx9vURTsxplIFu-XaCYna_jej6FJsDUjvnwM4oQcC2MojYANyGxsHjVcqA6PR3o4_2wMiWiiksCTuk2KxDpKjk4ppVczaey2QEbdzh35rxHbVBSTHr",
+        "AP1GczNKXfuS50aQA4sBs1xPHlkZLB9IaFltdJZRaG_fgN6jIDHn3dTsgBBuABtZa5T836q7Y7ne509aRg4hi-J4sYVLdWzyI2t5lmcSWJO56WIExpcZfsP3",
+        "AP1GczMD-DB-DJcWbpFWTXYQleNM4baCNHJiSVPOoH9uKD1hcsAJKctARPBZtEzSUAyhFUIsyZ121yeyP5uFJea03dGPyH3cTJvrydlD0sN5_FYd0pNXzvpu",
+        "AP1GczN87WuVrfho8bD_yZeUwTA6Gs0CK5pprpOaK881lAz7GElgHNygEGj-j82uO33ghEmmLWn2RKIf9mwri1qyWkPRa1oTqTo5NByEGbc4U8O_6hgkQQDv",
+        "AP1GczMg_fFxW56WjmRdamUHW17pWVA6xb_m2eUwaViW48LZq7vIXjr3EUrA_UPxQRt9KFoWfnjeudnULOuApCAGG4G09YxoHBxs5medegbqwRhdMvR_TwP7",
+        "AP1GczMR0fczknjYlWrSPZ9iVxYonNOvIJzdKXYJYELvK55hzjZBFW3bpwCW9m1GE8YqFmEssiA2iiJrqaRDUNjf9YDB1EsFoj7YmpYfNPGj97TvAIg4MglD",
+        "AP1GczOO5j5mN-BSNBi6xq0QQQO56kokC03mYpssTLCdI6fqOGbaEFG0diddDe2XZuo5MC9K_0vpqmP3m2lZgZE8Nft_TD3_B0IakyJwO9v5sVoXQzBL02n9",
+        "AP1GczP-SzfD_jCRCcOi2TA1FgcuK7i2-e7RAjF_DpVaAKeUB18EVCAsrTRSq1SRmd0tkScpi4ISDJJAqMvGWAP7FphYRXsDX72AJ4gztcnUdmOY0ESiJmJ3",
+        "AP1GczN2wfuLWmYBthYRL1HI-PaVE1fqUSJTy5dI6uLY4ANCY4_ToiDpcRuUqiaKX99JVRug11fR7pNEZC_yMr3krKExlqSgAxFe-XHPTukn3La1ErpS5M-X",
+        "AP1GczOiHELv4Uy5jACxxG4kJsz8s1fJWFOUM2ZaTD6f18PTDT6vWYTJbUf6vksqJPQ5ksh8LMHecv-vGGYcCffKRQ6Mku3fJi58SVXGpDL6fh-rsc3sIwBG",
+        "AP1GczNjsEgDwGMwhQlYdkFuEgowJyrJDHEN1br3TQU_eoDWD35hvnDeJsFPzjtBdowPKsOvBMKDBIc4rgWtwn3Ceo6SwkCAk1Ndtvig4IKnhtDPk-lwSXTq",
+        "AP1GczOrm_jV8o6-Qz4TWIMCOCowBdiCEYyas_l6UPsxD9rA7KqprLbQ3Wi6YQ_qq8JGnsXfrSL2HACnhNeQqZDn1UK52iZxJ8wqDwHPdc8za5zSr7aS_QDe",
+        "AP1GczPl_NA81kscanHZQE31mJOMj9NBrDVHMH5r3LVkTyhtMban68_Ry3eHVGwt9hKKzWZElZmIkw1AHmJ58MsPmBotF44qSYVwiXFTxW3gcu3dDhMIoLnb",
+        "AP1GczOdHfGy4mHuIXlwnoOlRd2nECKY3G-RwC4Ow0Rvqisr2AzJuwQLHczRby4exRRR4RPLcQH6H0nLiBsDlmR6d-AGMrm3DXXKPw6wH8Yl1CigJHIw0hJI",
+        "AP1GczOT8bYJb1_2YPOdbNSa9JN78YObk6ezeozPHtFyoOhPUd5fXRcPiA0q6_B_3Z6AiyUPgZX0iRpGc7k08y-_1J13ZIA5vw8AzRR4EfKaR2LpvbugAbFb",
+        "AP1GczOxa_Y8VJOLm_xjv9Up9hxZmfjGgvnzWRQs6wMIeyuqBOqZjusTxMWCLRqby1Gxrnsily-4CmkqnGyob6U_LWLP5XJHzV8qb60xYTDKnEwnNoQDJXrY",
+        "AP1GczMqSt7IfcQ2HuymHn0STM9rm3AqGcIrTU98fXUpXiccaduOQCPJj5g0h_dLKHvbHI8aTF4rskwzK8xcVZAn7sdSlE_bT0rdTFZpGM6CWRLdigLZSteA",
+        "AP1GczNgQTDyBpsVXPwk0DnVFracahUaCh7epnlyAdNkXb2c1-l_J3NldA3dWrUajAr6qugGoYnPMBpuTuL19bmy6eks6oPuRCuqUuADoo2dbV5JFEuBvTig",
+        "AP1GczM-0NHMbqs3xwLUakESbhDY2vIxl1wzJOdL33E6HXzKuIrLNOcYpebfabpr5B6VEA8JYuH2AWrjiQEcM8cXN5wXK476ErWZsFR1jQgkd6Rw30LvA4MJ",
+        "AP1GczMvCKM_F-zdvTI4aVEr-iZmpi2XptMy8ca3iWe_iTZLKJTdIePCm2wfo6XSDz0SNONpnY6RWouJihn7bZvIQDpyl7a2h5HCsYgoVbIIChwtcS8y7_6N",
+        "AP1GczNY7NX9EEq_wAUM35j3tNBhbhL656UUuo1MWzL4DVune-6arF8sMtHAi4jqAWvF43MGb_QQNg8g71QiltGROwMNJE7YhBBZi3xVcnHG793Bsn4rPIUz",
+        "AP1GczNsRPXkLzIrhoH21t2pbIaKz3oxfTCAMf1IbOgAz0hfEIkzT7lPa0XYR6hmLmBJDmJCIQxTDWNQqewbtrL88M-mrsZo9kcgSUoIOygjZ06jbnUMTSe9",
+        "AP1GczNt_-QIDu1iF-73XPjNxYe6Z4G1zMqrwL56EZrWRFlRpnQhZIxV7zDH90q8H7_Sa9jw9iC9iu2ME8azuCLzQvmFdaaBVwS52ly7PzguHq2CxqQufqMD",
+        "AP1GczMKXGJ16YFJCgN5we0NAECYt05PjHUPcVS4Wjz0S1GyOmyDtAWYNmuev2pJElCznvYsQyqJvfKrJY0Pbvru2Mf3fP3InuofgTCtj_aCqtDQgmzCXxFV",
+        "AP1GczN0NfVJv9YdhXUcMCXE7W_QtVpi0Yeqxdi8H_tlVDPb4vhcmbXrpoqTglRRDlYd2rzQry71dw4LAuDuCH97MqA8mB9Oh6eiMjsLcJiQFEp11-xmEdf5",
+        "AP1GczMZ_JPBP1j127pSWz7C2WHAtnPUi2CV5j6tMsvL-wtTAZKenSGHHYLpbN5dTQ4PwMtpuu_4uQ4K8VuDAT1_Ch-LM3Pr_01wohjb-7iN_x1Lm1op0UGu",
+        "AP1GczOXYWa0-DPls5xr97J9wJA66WMbuTeG4vTchZFBCpZwtJGreRCjpDTqqo2Popnt74jqaDlXfsOjfDSiNDoUwp721g7N3DUTtWST8fbHh832hGy5IP-1",
+        "AP1GczMnUb7pbJYucZM_d0aWzfKUvGqCEzG3z3LUCgKSQdzE1tz_7fRvrhff-wcxZHCDTtxywA3ACgOhsopti_WyiY2UDgRStwf1S7Oda6oierNHlG_B3Rq1",
+        "AP1GczNr_W4Hjx2GSOQdZy4yuy8Krl0IYhvVPEhE4XpkyYSpx2AynxihnLeORL_rxVGZbjU9NObd9KBfJ0adc998Kn8_ATVTMt_bodlswGx19fqSXVo9zjdW",
+        "AP1GczMAAuymHBKK60m3Am39AKa6KQ9Ch9uAY4JmKzfdvQZ0mb_W5gBEuj_tQL8nK9DWwJCW3BoEJ_NFRiAvuERxGgslnFCSgtFwOWYE3bacd1dDVSHcpE3M",
+        "AP1GczN49eoaCKUA-mgbGLR03Fdb3xW_7w6_xeZ7OOF0txvnZ9YzSkIusAvd0J7KKNV_fLCLshBphGH89zfh5BzgDg5JJMqnr3nwa0OgibKr8kfXicJc-6Lq",
+        "AP1GczMbQwuLgIWTcGSaDr1fsQg2qLqGNaTfH91pjISsBbXYU_kwDQuCN3nOcsKAHGGxH07p7cHic30H087ajSMhJa8JpWcSIIkXRPlQHSz4cfdGMR_6OqUb",
+        "AP1GczOu7MklAC8k5SeJ1D2enkoBTLNx6w_YNkOnT0va0MrAbw7PBpFK7_9jBvPPaJmOf5afQfNt2znLJtSOOJPIqxj0bq44hVKJApzlc-6d0BRXNxPija4M",
+        "AP1GczOIUGXzvx7pSI7ih9o5KXzTXXmjRz9Gmb5dDUOlsXf2KtEh0epajONpaSW-gmQTTEDY8uf6anodU2rnqjoPfIs-echnuxmfUNmneyaRzuwHOk2TRzmo",
+        "AP1GczM6T-FD6W0_FLGcN_WlXdYGJ-hHx20aRMzul8XmEZVO_I1cTVW5_nEFwkIFulPICahKpnb7TMYhAeIEvXi-IfKCdfOo9UUu1frn1T2f27ve5UHKD8UB",
+        "AP1GczPAx44CJ8dDjRnnK3UdHQlBRBVAbV88A1CJ5GgjOpu4K5MicUs9TR4XDvZzGDlVlSz1eLemrTmGe7L-o0JIO-wWf3n4zFkkcsTVKLIU_0dNE0PCyaYG",
+        "AP1GczN3zT3vHOhu2zmSWyWiKCCcu5Tq8QkyaLSkYG5ReN9ZmLy0p2LBkzUFHeWRBUrc5CzN4noNLSFYhiUC8OYG4pNm2juImqINrwCU5ZXgPI0eCbvhdjXS",
+        "AP1GczP5Vlfw--DXI3Xv-yqYVjhfxc7Pk9Y75lexzl5uYnaBg6apRECb-IbQLhORYgtaNk_atTWGUCBkXKy6Cfv3p5kqdoFVnIL6rhvxWhCAxFQ13axjGSYJ",
+        "AP1GczMJ99u_10ycyYiyXG7doCk3hfhv_1d4LVbjPnhAmaNXeEfq15G69mhyOa0kbb3GfX0bJkq7RRZw6nbcSwBqrw5LxhDMZS-XHeCE6M4vCVADhAZYDO1N",
+        "AP1GczP8GA-Rv-DlxX2BIZKd3K-ByjUWEfbc_zUs5si6H3jjoYbAU5ThHHvRUJGRPuMgcvKd70M8tHB-1itkFu4rQBFQd_CSvhaUH4_btL0-SMpqUxMobTNY",
+        "AP1GczNZWhTLYcWrq4197lDFxVppofwnVRaAA1OpC2nf5YbklZHlOnejb1-vxiv8DyXAfNn1OCosnuSeiQCqNQ7rWljlwdVTNb8VAzSASVf8Kiu3PLAmtvkB",
+        "AP1GczOSahlGsq0hi0_ZWC6k6ZeKbVwy4FZkOIGbw5h0jxYZi2rKvWZ68cv7dZShEjEFhfXeN732HNjbXCbqUm2eK16Beu_Bm7vy9Dw3IL2ETmOK5bt99BrM",
+        "AP1GczNgX8-mUp69lcZ_Lab1DpKfTKdA-wnMtgqcZzWgWxd-IkNa9-jtw9fPd26DJk5oP_Qo2DWoK9olaisovnEn3lAFAbnkT0rGU5YOXYlHlRC90vlfb01J",
+        "AP1GczOhncMwsphTkneI03rVZcJ3dItBiOmpqlBBNJneva9NFoVZMJuQDDwSZwnqVDf3QYQOLQio5LZp9Nyq70lLvMCOnD8yDHkKTLJsMaScMINgC11P-MfX",
+        "AP1GczNKDzkY4P6oogCeFyYgsmSght43oDcExwHst6lOftbM_Wbj37AREw7joB8h4Ztu2P6oWU3l-_lcM0lQvSath72Q1QV3KkZ4wbq2mEad42dOGKiVgfun",
+        "AP1GczOhNnBr_61csja8421ntjXZY_O-_OnOju-5jvDTOqyNrykB9UHpLrnOiktX2KRtqfc4J-MKmxLSGnGpNgv8df-ZscmOv6uYp9wkEUaX8IBrD1zeX60h",
+        "AP1GczOvY2CHCADxQcDZW5QKKwtWdIrVMRIipnnDEsgJjJ3oVWPNLkGJoS-Yd1HkPpbAnmNEaLNq925_DLIaofr7ofUzkyk9ESuzpe-IXjXsg0sdCIEaa5sw",
+        "AP1GczN69wXOiASP6t-L0U6nAGO2H49iutb2KETQseNOYHc2P1huRqyQfoVMyrxM8iqwQbrP8P0-AeJE96g2OwXerZPD2MahxSCZ-p6_KRxzweITUMBk3sAX"
+      ]
+    }
+  ]
+}
+  </script>
+
+  <script>
+    (function () {
+      var K_VIEW = [68,104,117,104,105,116,104,97,64,35,55,55,57,57];
+      var K_ADM_U = [115,114,105,110,105,118,97,115,95,49,56,49,56,95,55,55,57,57];
+      var K_ADM_P = [68,104,117,104,105,116,104,97,64,35,49,56,56,50];
+
+      function fromCodes(arr) {
+        return arr.map(function (c) { return String.fromCharCode(c); }).join("");
+      }
+
+      var STORAGE_KEY = "ta_gallery_state_v4";
+      var SESSION_KEY = "ta_unlocked_v4";
+      var GH_PREFS_KEY = "ta_gh_prefs";
+      var BASE_URL = "https://lh3.googleusercontent.com/pw/";
+
+      function loadGalleryData() {
+        var embedded = JSON.parse(document.getElementById("gallery-data").textContent);
+        try {
+          var cached = localStorage.getItem(STORAGE_KEY);
+          if (cached) {
+            var parsed = JSON.parse(cached);
+            if (parsed && Array.isArray(parsed.albums) && parsed.albums.length) return parsed;
+          }
+        } catch (e) {}
+        return embedded;
+      }
+
+      var data = loadGalleryData();
+      var activeAlbumId = "all";
+      var viewMode = "masonry";
+      var searchQuery = "";
+      var flatPhotos = [];
+      var currentIndex = 0;
+      var autoplayTimer = null;
+
+      var loginScreen = document.getElementById("login-screen");
+      var appShell = document.getElementById("app-shell");
+      var loginForm = document.getElementById("login-form");
+      var loginCard = document.getElementById("login-card");
+      var loginError = document.getElementById("login-error");
+      var passInput = document.getElementById("password-input");
+
+      document.getElementById("toggle-pass-btn").addEventListener("click", function (e) {
+        var isPass = passInput.type === "password";
+        passInput.type = isPass ? "text" : "password";
+        e.target.textContent = isPass ? "Hide" : "Show";
+      });
+
+      function unlockGallery() {
+        try {
+          sessionStorage.setItem(SESSION_KEY, "1");
+          loginScreen.classList.add("hidden");
+          appShell.classList.remove("hidden");
+          renderAll();
+        } catch (err) {
+          loginError.textContent = "Error loading gallery: " + err.message;
+        }
+      }
+
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        unlockGallery();
+      }
+
+      loginForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var entered = passInput.value.trim();
+        if (entered === fromCodes(K_VIEW)) {
+          loginError.textContent = "";
+          unlockGallery();
+        } else {
+          loginError.textContent = "Incorrect password. Please check and try again.";
+          loginCard.classList.remove("shake");
+          void loginCard.offsetWidth;
+          loginCard.classList.add("shake");
+        }
+      });
+
+      document.getElementById("lock-btn").addEventListener("click", function () {
+        sessionStorage.removeItem(SESSION_KEY);
+        stopAutoplay();
+        appShell.classList.add("hidden");
+        loginScreen.classList.remove("hidden");
+        passInput.value = "";
+      });
+
+      function buildFlatPhotos() {
+        var list = [];
+        data.albums.forEach(function (album) {
+          if (activeAlbumId !== "all" && album.id !== activeAlbumId) return;
+          album.keys.forEach(function (key, idx) {
+            var label = album.title + " #" + (idx + 1);
+            if (searchQuery) {
+              var q = searchQuery.toLowerCase();
+              if (label.toLowerCase().indexOf(q) === -1 && String(list.length + 1).indexOf(q) === -1) return;
+            }
+            list.push({
+              key: key,
+              albumId: album.id,
+              albumTitle: album.title,
+              indexInAlbum: idx + 1,
+              thumbUrl: BASE_URL + key + "=w640",
+              fullUrl: BASE_URL + key + "=w1920-h1080"
+            });
+          });
+        });
+        flatPhotos = list;
+      }
+
+      function renderHero() {
+        var totalPhotos = data.albums.reduce(function (sum, a) { return sum + a.keys.length; }, 0);
+        document.getElementById("stat-photos").textContent = totalPhotos;
+        document.getElementById("stat-albums").textContent = data.albums.length;
+
+        var currentAlbum = activeAlbumId === "all"
+          ? data.albums[0]
+          : data.albums.find(function (a) { return a.id === activeAlbumId; }) || data.albums[0];
+
+        var heroKey = data.heroKey || (currentAlbum && currentAlbum.keys[0]);
+        if (heroKey) {
+          document.getElementById("hero-cover-img").src = BASE_URL + heroKey + "=w1600";
+        }
+        document.getElementById("hero-album-badge").textContent =
+          activeAlbumId === "all" ? "Complete Family Archive" : "Album Collection";
+        document.getElementById("hero-album-title").textContent =
+          activeAlbumId === "all" ? "Together Always — Cherished Memories" : currentAlbum.title;
+        document.getElementById("hero-album-desc").textContent =
+          currentAlbum.subtitle || "High-definition family photographs preserved securely.";
+      }
+
+      function renderAlbumPills() {
+        var wrap = document.getElementById("album-pills");
+        wrap.innerHTML = "";
+        var total = data.albums.reduce(function (s, a) { return s + a.keys.length; }, 0);
+
+        var allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "album-pill " + (activeAlbumId === "all" ? "active" : "");
+        allBtn.textContent = "All Memories (" + total + ")";
+        allBtn.onclick = function () { activeAlbumId = "all"; renderAll(); };
+        wrap.appendChild(allBtn);
+
+        data.albums.forEach(function (album) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "album-pill " + (activeAlbumId === album.id ? "active" : "");
+          btn.textContent = album.title + " (" + album.keys.length + ")";
+          btn.onclick = function () { activeAlbumId = album.id; renderAll(); };
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderGallery() {
+        buildFlatPhotos();
+        var grid = document.getElementById("gallery-grid");
+        var slideView = document.getElementById("slideshow-view");
+
+        if (viewMode === "slideshow") {
+          grid.classList.add("hidden");
+          slideView.classList.remove("hidden");
+          currentIndex = 0;
+          updateInlineSlide();
+          return;
+        }
+
+        slideView.classList.add("hidden");
+        grid.classList.remove("hidden");
+        grid.className = viewMode === "uniform" ? "gallery-uniform" : "gallery-masonry";
+        grid.innerHTML = "";
+
+        var frag = document.createDocumentFragment();
+        flatPhotos.forEach(function (item, idx) {
+          var card = document.createElement("article");
+          card.className = "photo-card";
+          card.innerHTML =
+            '<img src="' + item.thumbUrl + '" alt="' + item.albumTitle + ' #' + item.indexInAlbum + '" loading="lazy" />' +
+            '<div class="photo-overlay">' +
+              '<div class="photo-meta">Photo #' + (idx + 1) + '<span class="photo-album-tag">' + item.albumTitle + '</span></div>' +
+              '<button type="button" class="cover-btn">Set Cover</button>' +
+            '</div>';
+
+          card.querySelector(".cover-btn").addEventListener("click", function (e) {
+            e.stopPropagation();
+            data.heroKey = item.key;
+            persistState();
+            renderHero();
+          });
+          card.addEventListener("click", function () { openLightbox(idx); });
+          frag.appendChild(card);
+        });
+        grid.appendChild(frag);
+      }
+
+      function renderAll() {
+        renderHero();
+        renderAlbumPills();
+        renderGallery();
+        refreshAdminAlbumSelect();
+      }
+
+      function setViewMode(mode) {
+        viewMode = mode;
+        stopAutoplay();
+        document.getElementById("view-masonry-btn").classList.toggle("active", mode === "masonry");
+        document.getElementById("view-grid-btn").classList.toggle("active", mode === "uniform");
+        document.getElementById("view-slide-btn").classList.toggle("active", mode === "slideshow");
+        renderGallery();
+      }
+
+      document.getElementById("view-masonry-btn").onclick = function () { setViewMode("masonry"); };
+      document.getElementById("view-grid-btn").onclick = function () { setViewMode("uniform"); };
+      document.getElementById("view-slide-btn").onclick = function () { setViewMode("slideshow"); };
+
+      document.getElementById("photo-search").addEventListener("input", function (e) {
+        searchQuery = e.target.value.trim();
+        renderGallery();
+      });
+
+      function updateInlineSlide() {
+        if (!flatPhotos.length) return;
+        currentIndex = (currentIndex + flatPhotos.length) % flatPhotos.length;
+        document.getElementById("slide-img").src = flatPhotos[currentIndex].fullUrl;
+        document.getElementById("slide-counter").textContent = (currentIndex + 1) + " / " + flatPhotos.length;
+      }
+
+      document.getElementById("slide-prev").onclick = function () { currentIndex--; updateInlineSlide(); };
+      document.getElementById("slide-next").onclick = function () { currentIndex++; updateInlineSlide(); };
+      document.getElementById("slide-play").onclick = function (e) {
+        if (autoplayTimer) {
+          stopAutoplay();
+        } else {
+          e.target.textContent = "Pause";
+          autoplayTimer = setInterval(function () { currentIndex++; updateInlineSlide(); }, 3200);
+        }
+      };
+
+      var lightbox = document.getElementById("lightbox");
+      var lbImg = document.getElementById("lb-img");
+      var lbStrip = document.getElementById("lb-strip");
+
+      function openLightbox(idx) {
+        currentIndex = idx;
+        lightbox.classList.remove("hidden");
+        renderLightbox();
+      }
+
+      function renderLightbox() {
+        if (!flatPhotos.length) return;
+        currentIndex = (currentIndex + flatPhotos.length) % flatPhotos.length;
+        var item = flatPhotos[currentIndex];
+        lbImg.src = item.fullUrl;
+        document.getElementById("lb-caption").textContent =
+          item.albumTitle + " · Photo " + (currentIndex + 1) + " of " + flatPhotos.length;
+
+        lbStrip.innerHTML = "";
+        var start = Math.max(0, currentIndex - 7);
+        var end = Math.min(flatPhotos.length, currentIndex + 8);
+        for (var i = start; i < end; i++) {
+          (function (index) {
+            var t = document.createElement("img");
+            t.src = flatPhotos[index].thumbUrl;
+            t.className = "lb-thumb " + (index === currentIndex ? "active" : "");
+            t.onclick = function () { currentIndex = index; renderLightbox(); };
+            lbStrip.appendChild(t);
+          })(i);
+        }
+      }
+
+      function stopAutoplay() {
+        if (autoplayTimer) {
+          clearInterval(autoplayTimer);
+          autoplayTimer = null;
+        }
+        document.getElementById("lb-autoplay-btn").textContent = "▶ Auto Play";
+        document.getElementById("slide-play").textContent = "Auto Play";
+      }
+
+      document.getElementById("lb-prev-btn").onclick = function () { currentIndex--; renderLightbox(); };
+      document.getElementById("lb-next-btn").onclick = function () { currentIndex++; renderLightbox(); };
+      document.getElementById("lb-close-btn").onclick = function () { stopAutoplay(); lightbox.classList.add("hidden"); };
+      document.getElementById("lb-autoplay-btn").onclick = function (e) {
+        if (autoplayTimer) {
+          stopAutoplay();
+        } else {
+          e.target.textContent = "⏸ Pause";
+          autoplayTimer = setInterval(function () { currentIndex++; renderLightbox(); }, 3000);
+        }
+      };
+
+      document.addEventListener("keydown", function (e) {
+        if (lightbox.classList.contains("hidden")) return;
+        if (e.key === "ArrowRight") { currentIndex++; renderLightbox(); }
+        if (e.key === "ArrowLeft") { currentIndex--; renderLightbox(); }
+        if (e.key === "Escape") { stopAutoplay(); lightbox.classList.add("hidden"); }
+      });
+
+      /* ================= ADMIN GATE & STUDIO ================= */
+      var adminGateModal = document.getElementById("admin-gate-modal");
+      var adminModal = document.getElementById("admin-modal");
+      var albumSelect = document.getElementById("admin-album-select");
+      var newAlbumFields = document.getElementById("new-album-fields");
+
+      function persistState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+
+      document.getElementById("open-admin-btn").onclick = function () {
+        document.getElementById("admin-gate-error").textContent = "";
+        adminGateModal.classList.remove("hidden");
+      };
+
+      document.getElementById("close-admin-gate-btn").onclick = function () {
+        adminGateModal.classList.add("hidden");
+      };
+
+      document.getElementById("admin-login-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var u = document.getElementById("admin-user-input").value.trim();
+        var p = document.getElementById("admin-pass-input").value.trim();
+        if (u === fromCodes(K_ADM_U) && p === fromCodes(K_ADM_P)) {
+          adminGateModal.classList.add("hidden");
+          document.getElementById("admin-pass-input").value = "";
+          refreshAdminAlbumSelect();
+          loadGhPrefs();
+          adminModal.classList.remove("hidden");
+        } else {
+          document.getElementById("admin-gate-error").textContent = "Invalid admin username or password.";
+        }
+      });
+
+      document.getElementById("close-admin-btn").onclick = function () {
+        adminModal.classList.add("hidden");
+      };
+
+      function refreshAdminAlbumSelect() {
+        albumSelect.innerHTML = '<option value="__new__">+ Create New Album</option>';
+        data.albums.forEach(function (a) {
+          var opt = document.createElement("option");
+          opt.value = a.id;
+          opt.textContent = "Append to: " + a.title + " (" + a.keys.length + " photos)";
+          albumSelect.appendChild(opt);
+        });
+        newAlbumFields.style.display = albumSelect.value === "__new__" ? "block" : "none";
+      }
+
+      albumSelect.addEventListener("change", function () {
+        newAlbumFields.style.display = albumSelect.value === "__new__" ? "block" : "none";
+      });
+
+      function extractGooglePhotoKeys(rawText) {
+        var regex = /https:\/\/lh3\.googleusercontent\.com\/pw\/([A-Za-z0-9_-]+)/g;
+        var found = [];
+        var match;
+        while ((match = regex.exec(rawText)) !== null) {
+          if (found.indexOf(match[1]) === -1) found.push(match[1]);
+        }
+        return found;
+      }
+
+      document.getElementById("admin-extract-btn").onclick = function () {
+        var raw = document.getElementById("admin-embed-input").value;
+        var status = document.getElementById("admin-status");
+        var keys = extractGooglePhotoKeys(raw);
+
+        if (!keys.length) {
+          status.style.color = "var(--danger)";
+          status.textContent = "No Google Photos links (lh3.googleusercontent.com/pw/...) detected.";
+          return;
+        }
+
+        var targetId = albumSelect.value;
+        var addedCount = 0;
+
+        if (targetId === "__new__") {
+          var titleInput = document.getElementById("admin-new-title").value.trim();
+          var titleMatch = raw.match(/data-title="([^"]+)"/);
+          var title = titleInput || (titleMatch ? titleMatch[1] : "Family Album · " + new Date().toLocaleDateString());
+          var id = "album-" + Date.now();
+          data.albums.unshift({
+            id: id,
+            title: title,
+            subtitle: "Added via Admin Studio",
+            keys: keys
+          });
+          addedCount = keys.length;
+          activeAlbumId = id;
+        } else {
+          var album = data.albums.find(function (a) { return a.id === targetId; });
+          keys.forEach(function (k) {
+            if (album.keys.indexOf(k) === -1) {
+              album.keys.push(k);
+              addedCount++;
+            }
+          });
+          activeAlbumId = album.id;
+        }
+
+        persistState();
+        renderAll();
+        document.getElementById("admin-embed-input").value = "";
+        status.style.color = "var(--success)";
+        status.textContent = "✓ Added " + addedCount + " photos! Click Download or Copy Full HTML to update GitHub.";
+      };
+
+      function generateUpdatedHtml() {
+        var clone = document.documentElement.cloneNode(true);
+        clone.querySelector("#login-screen").classList.remove("hidden");
+        clone.querySelector("#app-shell").classList.add("hidden");
+        clone.querySelector("#admin-gate-modal").classList.add("hidden");
+        clone.querySelector("#admin-modal").classList.add("hidden");
+        clone.querySelector("#lightbox").classList.add("hidden");
+        clone.querySelector("#gallery-grid").innerHTML = "";
+        clone.querySelector("#album-pills").innerHTML = "";
+        clone.querySelector("#lb-strip").innerHTML = "";
+        clone.querySelector("#hero-cover-img").setAttribute("src", "");
+        clone.querySelector("#slide-img").setAttribute("src", "");
+        clone.querySelector("#lb-img").setAttribute("src", "");
+        clone.querySelector("#admin-embed-input").textContent = "";
+        clone.querySelector("#admin-status").textContent = "";
+        clone.querySelector("#gh-status").textContent = "";
+        clone.querySelector("#gallery-data").textContent = "\n" + JSON.stringify(data, null, 2) + "\n  ";
+        return "<!DOCTYPE html>\n" + clone.outerHTML;
+      }
+
+      document.getElementById("admin-download-btn").onclick = function () {
+        var html = generateUpdatedHtml();
+        var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "index.html";
+        a.click();
+        URL.revokeObjectURL(url);
+        var status = document.getElementById("admin-status");
+        status.style.color = "var(--success)";
+        status.textContent = "✓ Downloaded updated index.html! Replace index.html in your GitHub repo.";
+      };
+
+      document.getElementById("admin-copy-btn").onclick = function () {
+        var html = generateUpdatedHtml();
+        navigator.clipboard.writeText(html).then(function () {
+          var status = document.getElementById("admin-status");
+          status.style.color = "var(--success)";
+          status.textContent = "✓ Full updated index.html copied to clipboard!";
+        });
+      };
+
+      document.getElementById("admin-reset-cache-btn").onclick = function () {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      };
+
+      function loadGhPrefs() {
+        try {
+          var prefs = JSON.parse(localStorage.getItem(GH_PREFS_KEY) || "{}");
+          if (prefs.repo) document.getElementById("gh-repo").value = prefs.repo;
+          if (prefs.branch) document.getElementById("gh-branch").value = prefs.branch;
+          if (prefs.token) document.getElementById("gh-token").value = prefs.token;
+        } catch (e) {}
+      }
+
+      document.getElementById("gh-push-btn").onclick = function () {
+        var repo = document.getElementById("gh-repo").value.trim();
+        var branch = document.getElementById("gh-branch").value.trim() || "main";
+        var token = document.getElementById("gh-token").value.trim();
+        var ghStatus = document.getElementById("gh-status");
+
+        if (!repo || !token) {
+          ghStatus.style.color = "var(--danger)";
+          ghStatus.textContent = "Enter your GitHub owner/repo and Personal Access Token first.";
+          return;
+        }
+
+        localStorage.setItem(GH_PREFS_KEY, JSON.stringify({ repo: repo, branch: branch, token: token }));
+        ghStatus.style.color = "var(--gold-light)";
+        ghStatus.textContent = "Pushing updated index.html to GitHub...";
+
+        var apiUrl = "https://api.github.com/repos/" + repo + "/contents/index.html";
+        var headers = {
+          "Authorization": "Bearer " + token,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        };
+
+        fetch(apiUrl + "?ref=" + encodeURIComponent(branch), { headers: headers })
+          .then(function (res) { return res.ok ? res.json() : {}; })
+          .then(function (existing) {
+            var updatedHtml = generateUpdatedHtml();
+            var base64Content = btoa(unescape(encodeURIComponent(updatedHtml)));
+            var payload = {
+              message: "Update family gallery (" + new Date().toISOString().slice(0, 10) + ")",
+              content: base64Content,
+              branch: branch
+            };
+            if (existing && existing.sha) payload.sha = existing.sha;
+            return fetch(apiUrl, { method: "PUT", headers: headers, body: JSON.stringify(payload) });
+          })
+          .then(function (putRes) {
+            if (!putRes.ok) {
+              return putRes.json().then(function (err) { throw new Error(err.message || "GitHub API error"); });
+            }
+            ghStatus.style.color = "var(--success)";
+            ghStatus.textContent = "✓ Pushed directly to GitHub! Netlify will auto-deploy in ~15 seconds.";
+          })
+          .catch(function (err) {
+            ghStatus.style.color = "var(--danger)";
+            ghStatus.textContent = "GitHub push failed: " + err.message;
+          });
+      };
+    })();
+  </script>
+
+</body></html>
